@@ -59,6 +59,15 @@ def test_previews_use_relative_image_paths() -> None:
             assert 'src="https://' not in contents, name
 
 
+@pytest.mark.parametrize("marker", ["<link", "@import", "@font-face", "url("])
+def test_no_email_fetches_a_stylesheet_or_a_font(marker: str) -> None:
+    # Opening an email must reach nobody but Quill. A linked stylesheet
+    # or a web font sends the reader's IP address to whoever serves it.
+    for name, contents in build().items():
+        if name.endswith(".html"):
+            assert marker not in contents.lower(), name
+
+
 def test_certificate_is_sent_for_eoeeta_with_replies_to_them() -> None:
     index = {entry["id"]: entry for entry in json.loads(build()["index.json"])}
 

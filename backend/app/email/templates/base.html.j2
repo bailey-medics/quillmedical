@@ -30,7 +30,9 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="supported-color-schemes" content="light dark" />
     <title>{% block subject %}{% endblock subject %}</title>
-    <link rel="stylesheet" href="{{ font_link }}" />
+    {# No stylesheet or web font is linked: fetching one sends the
+       reader's IP address to whoever serves it. The fonts a theme names
+       show only where the reader already has them. #}
     <style>
       body {
         margin: 0;

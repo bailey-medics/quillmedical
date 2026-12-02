@@ -199,13 +199,11 @@ email_themes:
   # Follows the public site rather than the app, with a white body.
   quill:
     sender_name: Quill Medical
-    fonts:
-      - family: Atkinson Hyperlegible Next
-        axes: "wght@400;700"
-      - family: Cormorant Garamond
-        axes: "ital,wght@0,700;1,700"
+    # No email loads a font: fetching one would send the reader's IP
+    # address to whoever serves it. The first name in each stack shows
+    # only where the reader already has that font; most see the next.
     font_family: "'Atkinson Hyperlegible Next', Arial, sans-serif"
-    # As PublicTitle; Gmail and Outlook fall back to Georgia
+    # As PublicTitle, where the reader has it; Georgia otherwise
     heading_font_family: "'Cormorant Garamond', Georgia, serif"
     heading_weight: 700
     # Cormorant Garamond runs small, so a step up from the app's h1 and h3
@@ -272,9 +270,6 @@ email_themes:
   ldd:
     # A straight apostrophe: this becomes the From header's display name
     sender_name: "Let's Do Digital"
-    fonts:
-      - family: Source Sans 3
-        axes: "ital,wght@0,400;0,600;0,700;1,400"
     font_family: "'Source Sans 3', 'Source Sans Pro', Arial, sans-serif"
     heading_font_family: "'Source Sans 3', 'Source Sans Pro', Arial, sans-serif"
     # The site sets its headings at 400

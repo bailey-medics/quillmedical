@@ -148,16 +148,6 @@ def make_environment(extra: BaseLoader | None = None) -> Environment:
 _ENV: Environment = make_environment()
 
 
-def _font_link(theme_name: EmailThemeName) -> str:
-    """The Google Fonts stylesheet URL for a theme's fonts."""
-    params = "&".join(
-        f"family={font.family.replace(' ', '+')}:{font.axes}"
-        for font in email_theme(theme_name).fonts
-    )
-
-    return f"https://fonts.googleapis.com/css2?{params}&display=swap"
-
-
 def _plain(rendered: str) -> str:
     """Undo HTML escaping and tidy blank lines, for a plain-text part.
 
@@ -214,7 +204,6 @@ def render_email(
     values: dict[str, Any] = {
         **context,
         "t": t,
-        "font_link": _font_link(theme),
         "partner": partner,
         "asset_base_url": (
             settings.EMAIL_ASSET_BASE_URL
