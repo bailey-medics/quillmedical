@@ -13,11 +13,16 @@
 # its default level, so without that a refusal would say nothing about the
 # server. curl refuses them the same way, which is why this does not use it.
 #
+# A new or changed policy takes some minutes to reach every Google front
+# end, so a check straight after the apply can still see the old versions
+# accepted. It tries again every TLS_CHECK_INTERVAL_SECONDS (default 30),
+# up to TLS_CHECK_ATTEMPTS times (default 20), before failing.
+#
 # Safe to run any number of times: it only opens connections.
 #
 # Exits 0 when every host behaves; exits 1 and names each version that
-# answered wrongly otherwise. A host that cannot be reached at all fails,
-# because it then accepts neither TLS 1.2 nor 1.3.
+# still answered wrongly on the last attempt otherwise. A host that cannot
+# be reached at all fails, because it then accepts neither TLS 1.2 nor 1.3.
 set -euo pipefail
 
 # shellcheck source=../shared/logging.sh
@@ -38,6 +43,13 @@ handshake() {
         "-${version}" \
         -cipher "DEFAULT:@SECLEVEL=0" \
         </dev/null >/dev/null 2>&1
+}
+
+# Waits between attempts. Isolated so tests can stub it.
+pause() {
+    local seconds="$1"
+
+    sleep "${seconds}"
 }
 
 # Prints a version as people write it: tls1_1 as "TLS 1.1".
@@ -81,20 +93,40 @@ check_host() {
     return "${wrong}"
 }
 
-main() {
+# Checks every host once. Returns 1 if any answered wrongly.
+check_hosts() {
     local host
     local failed=0
+
+    for host in "$@"; do
+        check_host "${host}" || failed=1
+    done
+
+    return "${failed}"
+}
+
+main() {
+    local attempts="${TLS_CHECK_ATTEMPTS:-20}"
+    local interval="${TLS_CHECK_INTERVAL_SECONDS:-30}"
+    local attempt=1
 
     if [ "$#" -eq 0 ]; then
         error "No host given. Usage: check-tls-versions.sh <host> [<host> ...]"
         exit 2
     fi
 
-    for host in "$@"; do
-        check_host "${host}" || failed=1
+    until check_hosts "$@"; do
+        if [ "${attempt}" -ge "${attempts}" ]; then
+            error "Still wrong after ${attempts} attempts."
+            exit 1
+        fi
+
+        log "Attempt ${attempt} of ${attempts} wrong. A new policy can take minutes to spread; trying again in ${interval} seconds."
+        pause "${interval}"
+        attempt=$((attempt + 1))
     done
 
-    exit "${failed}"
+    exit 0
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
