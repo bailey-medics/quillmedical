@@ -213,6 +213,32 @@ guard() {
     [[ "$output" == *"scripts/owl/gh-get.sh"* ]]
 }
 
+@test "a bare gcloud logging read is refused, pointing at read-logs.sh" {
+    guard "gcloud logging read --project quill-medical-app --freshness 2h --format json"
+
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"scripts/owl/read-logs.sh"* ]]
+}
+
+@test "gcloud logging is refused behind a flag, a release track or a pipe" {
+    guard "gcloud --project quill-medical-app logging read x"
+    [ "$status" -eq 2 ]
+
+    guard "gcloud beta logging tail"
+    [ "$status" -eq 2 ]
+
+    guard "echo x | gcloud logging read y"
+    [ "$status" -eq 2 ]
+}
+
+@test "other gcloud commands, and the word logging after a pipe, are let through" {
+    guard "gcloud run services list --project quill-medical-app"
+    [ "$status" -eq 0 ]
+
+    guard "gcloud run services list | grep logging"
+    [ "$status" -eq 0 ]
+}
+
 @test "other gh commands are let through" {
     guard "gh run view 42567012147 --log-failed"
     [ "$status" -eq 0 ]
@@ -222,5 +248,7 @@ guard() {
     guard "scripts/owl/fetch.sh https://status.cloud.google.com/incidents.json"
     [ "$status" -eq 0 ]
     guard "scripts/owl/gh-get.sh repos/bailey-medics/quillmedical/actions/runs/1"
+    [ "$status" -eq 0 ]
+    guard "scripts/owl/read-logs.sh backend --severity ERROR"
     [ "$status" -eq 0 ]
 }

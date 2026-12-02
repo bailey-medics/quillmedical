@@ -84,6 +84,10 @@ set -euo pipefail
 # a bare curl or gh api, which would take any flag after an allowed pattern,
 # including ones that send data. The Bash guard refuses both.
 #
+# The logs are read through read-logs.sh, never a bare `gcloud logging
+# read`, which would hand the session user ids, IP addresses and emails.
+# The Bash guard refuses that too.
+#
 # `printenv QUILL_OWL` is how the /alert skill learns it may open a pull
 # request. It is allowed exactly, with no `:*`, so it reads that one
 # variable and no other; auto mode asks about `echo "$QUILL_OWL"`, because
@@ -98,7 +102,7 @@ readonly ALLOWED_TOOLS=(
     "Bash(just stu:*)"
     "Bash(gh pr edit:*)"
     "Bash(gh pr ready:*)"
-    "Bash(gcloud logging read:*)"
+    "Bash(scripts/owl/read-logs.sh:*)"
     "Bash(scripts/slack-reply.sh:*)"
     "Bash(journalctl --user -u quill-owl:*)"
     "Bash(systemctl --user is-active quill-owl:*)"

@@ -16,6 +16,9 @@
 # - a bare `curl` or `gh api`, which point to scripts/owl/fetch.sh and
 #   scripts/owl/gh-get.sh: allowed as patterns, both would take any flag
 #   after them, including ones that send data
+# - a bare `gcloud logging`, which points to scripts/owl/read-logs.sh: the
+#   raw read hands the session user ids, IP addresses and emails, which
+#   the script leaves out
 # - an unquoted path outside the worktree, the alerts folder, /dev and the
 #   session's scratchpad under /tmp/claude-<uid>
 #
@@ -118,6 +121,7 @@ main() {
     # backtick.
     local curl_command=$'(^|[\n|(`])[[:space:]]*curl([[:space:]]|$)'
     local gh_api_command=$'(^|[\n|(`])[[:space:]]*gh[[:space:]]+api([[:space:]]|$)'
+    local gcloud_logging_command=$'(^|[\n|(`])[[:space:]]*gcloud([[:space:]]+[^[:space:]|]+)*[[:space:]]+logging([[:space:]]|$)'
 
     if [[ "${text}" =~ ${curl_command} ]]; then
         refuse "Do not run curl. Read a status page or test a release download with scripts/owl/fetch.sh <url>, which takes one whitelisted address and only reads."
@@ -125,6 +129,10 @@ main() {
 
     if [[ "${text}" =~ ${gh_api_command} ]]; then
         refuse "Do not run gh api. Read an API path with scripts/owl/gh-get.sh <path>, which always uses GET and takes no other option."
+    fi
+
+    if [[ "${text}" =~ ${gcloud_logging_command} ]]; then
+        refuse "Do not run gcloud logging. Read the logs with scripts/owl/read-logs.sh <backend|frontend|job|sql|audit>, which leaves out user ids, IP addresses and emails."
     fi
 
     found="$(outside_path "${text}" "${project}" "${state}/alerts" "${scratch}")"
