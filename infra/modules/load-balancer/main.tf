@@ -441,12 +441,32 @@ resource "google_compute_managed_ssl_certificate" "cert" {
   }
 }
 
+# ---------- TLS policy ----------
+# TLS 1.2 is the oldest version the load balancer accepts, as NHS buyers and
+# the Data Security and Protection Toolkit expect. Without a policy Google's
+# default also accepts TLS 1.0 and 1.1.
+#
+# MODERN at TLS 1.2 allows only the ECDHE cipher suites, so every connection
+# has forward secrecy. RESTRICTED would also drop the CBC suites, which risks
+# locking out older managed desktops for little gain. COMPATIBLE would keep
+# the RSA key-exchange suites, which have no forward secrecy.
+#
+# .github/scripts/terraform/check-tls-versions.sh checks the live result
+# after every apply.
+resource "google_compute_ssl_policy" "https" {
+  project         = var.project_id
+  name            = "quill-ssl-policy-${var.environment}"
+  profile         = "MODERN"
+  min_tls_version = "TLS_1_2"
+}
+
 # ---------- HTTPS proxy + forwarding rule ----------
 resource "google_compute_target_https_proxy" "https" {
   project          = var.project_id
   name             = "quill-https-proxy-${var.environment}"
   url_map          = google_compute_url_map.https.id
   ssl_certificates = [google_compute_managed_ssl_certificate.cert.id]
+  ssl_policy       = google_compute_ssl_policy.https.id
 }
 
 resource "google_compute_global_forwarding_rule" "https" {
