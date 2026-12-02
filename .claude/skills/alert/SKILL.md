@@ -217,7 +217,11 @@ could not reproduce, not a fault) is one message in place of the last two.
    `QUILL_OWL=true` (see "Before anything else"). `/crpd` is a shared
    skill from Mark's mark-house-style repository. If no `crpd` skill is
    available, follow `.claude/skill-backups/crpd/SKILL.md` instead, which
-   is a copy of it kept for exactly this. The stack key is
+   is a copy of it kept for exactly this. `/crpd` begins by reading its
+   shared rules, `stack-landing.md`, from mark-house-style, which is
+   outside Owl's worktree and so refused even when the skill is there:
+   read the copy at `.claude/skill-backups/stack-landing.md` instead. The
+   stack key is
    always `owl`, so the branch is `feature/owl-<what-it-fixes>` and the
    title `Owl: <what it fixes>`; use it even when another of Owl's pull
    requests is still open, since each alert is a stack of its own. The

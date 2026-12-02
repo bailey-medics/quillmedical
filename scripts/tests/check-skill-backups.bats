@@ -77,6 +77,69 @@ setup() {
     [ "$(cat "${REPO}/.claude/skill-backups/crpd/SKILL.md")" = "backup" ]
 }
 
+@test "names the shared rules when their back-up is missing" {
+    echo "same" >"${REPO}/.claude/skill-backups/crpd/SKILL.md"
+    echo "same" >"${HOME}/.claude/skills/crpd/SKILL.md"
+    echo "rules" >"${HOME}/.claude/skills/stack-landing.md"
+
+    run bash "$SCRIPT"
+
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"shared rules stack-landing.md"* ]]
+    [[ "$output" == *"just sync-skill-backups"* ]]
+}
+
+@test "says nothing when the shared rules' back-up matches" {
+    echo "same" >"${REPO}/.claude/skill-backups/crpd/SKILL.md"
+    echo "same" >"${HOME}/.claude/skills/crpd/SKILL.md"
+    echo "rules" >"${HOME}/.claude/skills/stack-landing.md"
+    echo "rules" >"${REPO}/.claude/skill-backups/stack-landing.md"
+
+    run bash "$SCRIPT"
+
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
+}
+
+@test "sync copies the shared rules beside the back-ups" {
+    echo "same" >"${REPO}/.claude/skill-backups/crpd/SKILL.md"
+    echo "same" >"${HOME}/.claude/skills/crpd/SKILL.md"
+    echo "rules" >"${HOME}/.claude/skills/stack-landing.md"
+
+    run bash "$SCRIPT" sync
+
+    [ "$status" -eq 0 ]
+    [ "$(cat "${REPO}/.claude/skill-backups/stack-landing.md")" = "rules" ]
+    [[ "$output" == *"stack-landing.md: back-up brought up to date"* ]]
+}
+
+@test "sync finds the shared rules beside a skill that is a link" {
+    local shared="${BATS_TEST_TMPDIR}/house-style/skills"
+
+    mkdir -p "${shared}/crpd"
+    echo "same" >"${shared}/crpd/SKILL.md"
+    echo "rules" >"${shared}/stack-landing.md"
+    rm -r "${HOME}/.claude/skills/crpd"
+    ln -s "${shared}/crpd" "${HOME}/.claude/skills/crpd"
+    echo "same" >"${REPO}/.claude/skill-backups/crpd/SKILL.md"
+
+    run bash "$SCRIPT" sync
+
+    [ "$status" -eq 0 ]
+    [ "$(cat "${REPO}/.claude/skill-backups/stack-landing.md")" = "rules" ]
+}
+
+@test "sync leaves the shared rules alone when there is no personal copy" {
+    echo "same" >"${REPO}/.claude/skill-backups/crpd/SKILL.md"
+    echo "same" >"${HOME}/.claude/skills/crpd/SKILL.md"
+    echo "backup" >"${REPO}/.claude/skill-backups/stack-landing.md"
+
+    run bash "$SCRIPT" sync
+
+    [ "$status" -eq 0 ]
+    [ "$(cat "${REPO}/.claude/skill-backups/stack-landing.md")" = "backup" ]
+}
+
 @test "an unknown mode is refused" {
     run bash "$SCRIPT" tidy
 
