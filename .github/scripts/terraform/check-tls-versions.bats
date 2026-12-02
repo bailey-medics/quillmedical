@@ -23,6 +23,55 @@ setup() {
         echo "${host} ${version}" >> "${CALLS}"
         [[ " ${ACCEPTS} " == *" ${version} "* ]]
     }
+
+    # Waiting between attempts is recorded, never slept.
+    PAUSES="${BATS_TEST_TMPDIR}/pauses"
+    pause() {
+        local seconds="$1"
+
+        echo "${seconds}" >> "${PAUSES}"
+    }
+}
+
+@test "waits for a new policy to reach the load balancer, then passes" {
+    handshake() {
+        local host="$1"
+        local version="$2"
+        local tries
+
+        echo "${host} ${version}" >> "${CALLS}"
+        tries="$(grep -c "tls1$" "${CALLS}")"
+        if [ "${tries}" -le 2 ]; then
+            [[ " tls1 tls1_1 tls1_2 tls1_3 " == *" ${version} "* ]]
+            return
+        fi
+        [[ " tls1_2 tls1_3 " == *" ${version} "* ]]
+    }
+
+    run main app.example.com
+
+    [ "$status" -eq 0 ]
+    [ "$(wc -l < "${PAUSES}")" -eq 2 ]
+    [[ "$output" == *"app.example.com accepts TLS 1.2 and 1.3 only."* ]]
+}
+
+@test "gives up after the last attempt, naming what was still wrong" {
+    ACCEPTS="tls1 tls1_2 tls1_3"
+    TLS_CHECK_ATTEMPTS=3
+
+    run main app.example.com
+
+    [ "$status" -eq 1 ]
+    [ "$(wc -l < "${PAUSES}")" -eq 2 ]
+    [ "$(grep -c "tls1$" "${CALLS}")" -eq 3 ]
+    [[ "$output" == *"accepted TLS 1.0"* ]]
+}
+
+@test "does not wait when the first attempt passes" {
+    run main app.example.com
+
+    [ "$status" -eq 0 ]
+    [ ! -e "${PAUSES}" ]
 }
 
 @test "passes when only TLS 1.2 and 1.3 are accepted" {
