@@ -194,6 +194,13 @@ EOF
     [ "$(grep -c 'gh\\ api' "$CALLS")" -eq 0 ]
 }
 
+@test "the allowlist reads the logs through read-logs.sh, never gcloud logging" {
+    run "$SCRIPT"
+
+    grep -qF 'Bash\(scripts/owl/read-logs.sh:\*\)' "$CALLS"
+    [ "$(grep -c 'gcloud\\ logging' "$CALLS")" -eq 0 ]
+}
+
 @test "the allowlist never lets a run merge" {
     run "$SCRIPT"
     [ "$(grep -c 'merge' "$CALLS")" -eq 0 ]

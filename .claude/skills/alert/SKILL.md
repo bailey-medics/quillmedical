@@ -2,8 +2,8 @@
 name: alert
 description: Investigate one App production alert from Slack, explain it in the thread, and open a pull request that fixes it
 argument-hint: "<path to the alert file>"
-allowed-tools: Bash(gcloud logging read:*), Bash(gh run view:*), Bash(gh run list:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(git log:*), Bash(git show:*), Bash(git status:*), Bash(git fetch:*), Bash(scripts/slack-reply.sh:*), Bash(scripts/owl/fetch.sh:*), Bash(scripts/owl/gh-get.sh:*), Bash(printenv QUILL_OWL), Bash(just stack-fresh:*), Bash(just stack-log:*), Bash(just ub:*), Bash(just uf:*), WebFetch(domain:www.githubstatus.com), WebFetch(domain:status.cloud.google.com)
-disallowed-tools: Bash(gh pr merge:*), Bash(gh stack merge:*), Bash(git rebase:*), Bash(git reset:*), Bash(git push:*), Bash(gh pr create:*), Bash(gcloud auth:*), Bash(gcloud config:*), mcp__github__merge_pull_request, mcp__github__enable_pr_auto_merge
+allowed-tools: Bash(scripts/owl/read-logs.sh:*), Bash(gh run view:*), Bash(gh run list:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(git log:*), Bash(git show:*), Bash(git status:*), Bash(git fetch:*), Bash(scripts/slack-reply.sh:*), Bash(scripts/owl/fetch.sh:*), Bash(scripts/owl/gh-get.sh:*), Bash(printenv QUILL_OWL), Bash(just stack-fresh:*), Bash(just stack-log:*), Bash(just ub:*), Bash(just uf:*), WebFetch(domain:www.githubstatus.com), WebFetch(domain:status.cloud.google.com)
+disallowed-tools: Bash(gcloud logging:*), Bash(gh pr merge:*), Bash(gh stack merge:*), Bash(git rebase:*), Bash(git reset:*), Bash(git push:*), Bash(gh pr create:*), Bash(gcloud auth:*), Bash(gcloud config:*), mcp__github__merge_pull_request, mcp__github__enable_pr_auto_merge
 ---
 
 # Investigate one App production alert
@@ -132,42 +132,45 @@ GET.
    firewall rule, a job or the Cloud SQL instance:
 
    ```bash
-   gcloud logging read --project quill-medical-app --freshness 2h \
-     'logName:"cloudaudit.googleapis.com" AND NOT protoPayload.methodName:"get" AND NOT protoPayload.methodName:"list"' \
-     --limit 50 --format json
+   scripts/owl/read-logs.sh audit --freshness 2h --limit 50 --order desc
    ```
 
-   The audit trail is in Google's `_Required` bucket, which a plain
-   `gcloud logging read` searches. Nothing there and nothing deployed
-   points upstream.
+   The audit trail is in Google's `_Required` bucket, which the script
+   searches for `audit`. Nothing there and nothing deployed points
+   upstream. Whoever made a change shows as `service account <name>` or
+   `a person`, never an email.
 6. **Cloud Run and Cloud SQL logs** for the window. Find the first error,
-   not the thousandth: read in ascending order with a narrow filter.
+   not the thousandth: read in ascending order, the default, with a
+   narrow filter.
 
    ```bash
-   gcloud logging read --project quill-medical-app \
-     --bucket quill-logs --location europe-west2 --view _AllLogs \
-     --freshness 2h --order asc \
-     'resource.type="cloud_run_revision" AND resource.labels.service_name="quill-backend-app" AND severity>=ERROR' \
-     --limit 20 --format json
+   scripts/owl/read-logs.sh backend --freshness 2h --severity ERROR --limit 20
    ```
 
-   Every log but the audit trail is kept in the project's own London
-   bucket, `quill-logs` (see `infra/logging.tf`), so these reads name it.
-   Without `--bucket` the command searches Google's default bucket, which
-   receives nothing, and finds no errors at all: an empty answer here is
-   only meaningful with those flags.
+   The first word is `backend` or `frontend` for the services
+   `quill-backend-app` and `quill-frontend-app`, `job` for the admin job,
+   or `sql` for Cloud SQL. `--request-id <id>` follows one request through
+   every line it wrote. Every log but the audit trail is kept in the
+   project's own London bucket, `quill-logs` (see `infra/logging.tf`),
+   which the script always names, so an empty answer means no entries.
+   Note which revision was serving, and whether connections reached the
+   database at all.
 
-   The services are `quill-backend-app` and `quill-frontend-app`; the admin
-   job's logs are `resource.type="cloud_run_job"`, and Cloud SQL's are
-   `resource.type="cloudsql_database"`. Note which revision was serving,
-   and whether connections reached the database at all.
+   Read the logs only through `read-logs.sh`, never a bare `gcloud
+   logging read`, which Owl's session refuses. The raw entries hold a user
+   id on every backend line, the caller's IP address, the user agent and
+   the email of whoever changed something, and anything the session reads
+   leaves the organisation. The script passes on only the fields an
+   investigation needs, with ids, addresses and emails in messages
+   replaced by `<id>`, `<ip>` and `<email>`, and a request's address cut
+   down to its route.
 7. **The health endpoint**, remembering that `/api/health` has reported the
    database available while nothing could reach it. A green health check
    rules nothing out.
 
-The log reader is read-only: `roles/logging.viewer` on the project, for the
-audit trail, and `roles/logging.viewAccessor` on the `quill-logs` bucket's
-`_AllLogs` view, for everything else.
+The log reader behind the script is read-only: `roles/logging.viewer` on
+the project, for the audit trail, and `roles/logging.viewAccessor` on the
+`quill-logs` bucket's `_AllLogs` view, for everything else.
 Never ask for more, never run `gcloud auth` or change the active account,
 and never query a database. No log line here carries PHI by rule; if one
 ever does, do not quote it, and say in the thread that a log line held
