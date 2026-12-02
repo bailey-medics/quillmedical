@@ -204,6 +204,14 @@ jobs:
             -input=false \
             -auto-approve
 
+      # The load balancer's SSL policy sets TLS 1.2 as the oldest version,
+      # and only the live site can show it took. Here rather than in the
+      # deploy, because the deploy can finish before this apply does. Both
+      # names App production's load balancer serves are checked.
+      - name: Check TLS versions
+        if: steps.scope.outputs.skip != 'true' && matrix.environment == 'app'
+        run: bash .github/scripts/terraform/check-tls-versions.sh app.quill-medical.com quill-medical.com
+
   # ---------- Notify: apply failure ----------
   notify-teaching-failure:
     name: Notify failure (terraform)

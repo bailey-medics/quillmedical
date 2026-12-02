@@ -890,6 +890,7 @@
     "SCRIPTDIR",
     "sdist",
     "seconduser",
+    "SECLEVEL",
     "SECP",
     "secretmanager",
     "segfaults",
