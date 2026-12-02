@@ -571,11 +571,16 @@ where the text is right and the system is not.
       "accept" screen the app does not have. All five are the
       [Legal review follow-ups plan](2026-10-20-legal-review-follow-ups-plan.md).
 
-- [ ] **Stop emails fetching Google Fonts.** Every HTML email links a
+- [x] **Stop emails fetching Google Fonts.** Every HTML email links a
       Google Fonts stylesheet (`backend/app/email/render.py`,
       `templates/base.html.j2`), so opening one sends the reader's IP
       address to Google. Use a system font stack. The YouTube step in
-      Phase 5 is the other third-party request still open.
+      Phase 5 is the other third-party request still open. Done by
+      taking the link out: each theme's font stack still names the
+      brand's font first, which shows only where the reader already has
+      it, and Arial or Georgia shows otherwise.
+      `backend/app/email/previews_test.py` fails if an email links a
+      stylesheet or a font again.
 
 - [ ] **Give the Settings switch its own wording version.** The "News
       and updates by email" switch records wording version "1", which

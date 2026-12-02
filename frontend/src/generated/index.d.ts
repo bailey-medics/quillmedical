@@ -200,11 +200,6 @@ declare module "@/generated/brand.json" {
   // and palette. The email themes are the backend's to resolve and render
   // (backend/app/email/); a colour in one is a hex value or a palette
   // reference such as "primary.8".
-  interface EmailFont {
-    family: string;
-    axes: string;
-  }
-
   interface EmailImage {
     src: string;
     width: number;
@@ -226,7 +221,6 @@ declare module "@/generated/brand.json" {
 
   interface EmailThemeSource {
     sender_name: string;
-    fonts: EmailFont[];
     font_family: string;
     heading_font_family: string;
     heading_weight: number;

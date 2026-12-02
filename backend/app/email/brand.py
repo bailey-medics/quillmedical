@@ -289,13 +289,6 @@ class AppTheme(_Strict):
         return self
 
 
-class EmailFont(_Strict):
-    """A Google Fonts family and the styles to load."""
-
-    family: str
-    axes: str
-
-
 class EmailImage(_Strict):
     """An image at its display size; the file itself is twice that."""
 
@@ -360,7 +353,6 @@ class EmailTheme(_Strict):
     """
 
     sender_name: str
-    fonts: list[EmailFont]
     font_family: str
     heading_font_family: str
     heading_weight: int

@@ -70,6 +70,13 @@ are macros in `_components.html.j2`.
 
 Each template opens with a comment listing the values it needs.
 
+**No email links a stylesheet or a web font.** A mail program that
+fetches one sends the reader's IP address to whoever serves it. A theme's
+font stack names the brand's font first, which shows only where the
+reader already has it; everybody else sees Arial or Georgia.
+`previews_test.py` fails if a template links one. Images are the one
+thing an email loads, from Quill's own public site.
+
 Two settings in `render.py` are there for safety:
 
 - **Autoescaping is on.** A value is escaped unless it is marked safe, so
