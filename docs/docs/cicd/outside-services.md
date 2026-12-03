@@ -46,9 +46,13 @@ It was written from `.github/workflows/ci.yml`,
 ### GitHub's container registry, `ghcr.io`
 
 - **Used for** - the mirror, and the images CI builds for a commit.
-- **How it failed** - it has not.
+- **How it failed** - on 2 December 2026 it said it held the mirror's
+  Caddy, then answered "not found" to the pull half a minute later, and
+  an end-to-end job failed.
 - **Cover** - one retry on each `docker pull`. Pulls are signed in with
-  the workflow's own token.
+  the workflow's own token. `use-mirrored-images.sh` pulls each copy up
+  to three times before the stack starts, and falls back to the public
+  image when it cannot.
 - **Also** - Renovate's own image, pulled by
   `renovate-tracks-images.yml`. That runs only on a pull request that
   changes how an image is written or how Renovate is set up, and never in

@@ -9,9 +9,14 @@
 #
 #   image: ${CI_POSTGRES_IMAGE:-public.ecr.aws/docker/library/postgres:18-alpine}
 #
-# For each, this works out where the copy would be, asks the registry
-# whether it is there, and if so sets the variable for the rest of the job
-# by writing it to $GITHUB_ENV. Needs a login to ghcr.io.
+# For each, this works out where the copy would be, pulls it, and if the
+# pull works sets the variable for the rest of the job by writing it to
+# $GITHUB_ENV. Needs a login to ghcr.io.
+#
+# It pulls rather than only asking whether the copy is there, because
+# GitHub's registry has answered "yes" to the question and then "not
+# found" to the pull half a minute later. With the copy already pulled,
+# `docker compose up` has nothing left to fetch from the mirror.
 #
 # Why: the public registry limits how often a caller with no login may
 # pull, and counts by address. GitHub's runners share addresses and the
@@ -42,6 +47,25 @@ default_image() {
   local variable="$2"
 
   sed -n -E "s/.*\\\$\\{${variable}:-([^}]+)\\}.*/\\1/p" "$compose_file" | head -n 1
+}
+
+# Pulls an image's copy from the mirror, trying up to three times, as a
+# slow registry fails a pull it would answer a moment later.
+pull_from_mirror() {
+  local ref="$1"
+  local attempt=""
+
+  for attempt in 1 2 3; do
+    if docker pull --quiet "$ref" >/dev/null 2>&1; then
+      return 0
+    fi
+
+    if [ "$attempt" -lt 3 ]; then
+      sleep 5
+    fi
+  done
+
+  return 1
 }
 
 main() {
@@ -75,11 +99,11 @@ main() {
 
     mirrored="$(mirror_pull_ref "$owner" "$public")"
 
-    if mirror_holds "$mirrored"; then
+    if pull_from_mirror "$mirrored"; then
       echo "${variable}=${mirrored}" >> "$GITHUB_ENV"
       log "${variable}: using the mirror, ${mirrored}"
     else
-      log "${variable}: the mirror does not hold ${mirrored}, so staying on ${public}"
+      log "${variable}: could not pull ${mirrored} from the mirror, so staying on ${public}"
       fell_back="${fell_back:+${fell_back}, }${public}"
     fi
   done

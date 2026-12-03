@@ -26,7 +26,7 @@ services:
     image: quillmedical-ci_backend:latest
 COMPOSE
 
-  # `docker manifest inspect <ref>` succeeds only for a line in $HELD.
+  # `docker pull --quiet <ref>` succeeds only for a line in $HELD.
   cat > "${BIN}/docker" <<STUB
 #!/usr/bin/env bash
 grep -qxF "\$3" "${HELD}"
@@ -57,6 +57,36 @@ echo "\$3" >> "${CALLS}"
 grep -qxF "\$3" "${HELD}"
 STUB
   chmod +x "${BIN}/docker"
+}
+
+@test "stays on the public image when the mirror says it holds a copy but will not hand it over" {
+  # GitHub's registry did this on 2 December 2026: a lookup found the copy
+  # and the pull said "not found", which failed the end-to-end job.
+  cat > "${BIN}/docker" <<'EOF'
+#!/usr/bin/env bash
+[ "$1" = "manifest" ]
+EOF
+  chmod +x "${BIN}/docker"
+
+  run bash "$SCRIPT" bailey-medics "$COMPOSE" CI_CADDY_IMAGE
+
+  [ "$status" -eq 0 ]
+  [ ! -s "$GITHUB_ENV" ]
+  grep -qx "fell_back=public.ecr.aws/docker/library/caddy:2-alpine@sha256:abc123" "$GITHUB_OUTPUT"
+}
+
+@test "pulls the copy, so starting the stack has nothing left to fetch from the mirror" {
+  CALLS="${BATS_TEST_TMPDIR}/calls"
+  cat > "${BIN}/docker" <<EOF
+#!/usr/bin/env bash
+echo "\$*" >> "${CALLS}"
+EOF
+  chmod +x "${BIN}/docker"
+
+  run bash "$SCRIPT" bailey-medics "$COMPOSE" CI_CADDY_IMAGE
+
+  [ "$status" -eq 0 ]
+  [ "$(cat "$CALLS")" = "pull --quiet ghcr.io/bailey-medics/mirror/caddy@sha256:abc123" ]
 }
 
 @test "asks again when the registry fails to answer, rather than calling the image missing" {
