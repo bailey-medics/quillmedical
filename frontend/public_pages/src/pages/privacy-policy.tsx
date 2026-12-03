@@ -26,9 +26,9 @@ import { Link, List, Section } from "../statementParts";
 import "../global-styles";
 import { createRoot } from "react-dom/client";
 
-const VERSION = "1.1";
+const VERSION = "1.2";
 
-const EFFECTIVE = "25 November 2026";
+const EFFECTIVE = "3 December 2026";
 
 createRoot(document.getElementById("root")!).render(
   <PublicMantineProvider>
@@ -431,7 +431,8 @@ createRoot(document.getElementById("root")!).render(
                     <strong>How long</strong> - two years from when you sent it.
                     An operator is emailed when feedback arrives; that email
                     carries a link to the feedback, your username, the category
-                    and the page, but never your message.
+                    and the page, but never your message. That email is held by
+                    Proton, as section 5 explains.
                   </>,
                 ]}
               />
@@ -679,7 +680,9 @@ createRoot(document.getElementById("root")!).render(
                     <Link href="mailto:info@quill-medical.com">
                       info@quill-medical.com
                     </Link>
-                    , and our reply, are held by Proton. Proton AG is a company
+                    , and our reply, are held by Proton. So is the notice we
+                    email ourselves when you send feedback in Quill, which gives
+                    your username but not your message. Proton AG is a company
                     in Switzerland. Section 8 explains the safeguard.
                   </>,
                 ]}
@@ -842,8 +845,9 @@ createRoot(document.getElementById("root")!).render(
                 email we send contains any.
               </PublicBodyText>
               <PublicBodyText>
-                8.3 Emails you send to us are held by our mailbox provider,
-                Proton AG, which is in Switzerland. The UK government recognises
+                8.3 Emails you send to us, and the notices we email ourselves
+                when you send feedback, are held by our mailbox provider, Proton
+                AG, which is in Switzerland. The UK government recognises
                 Switzerland as giving adequate protection to personal data, so
                 no further safeguard is needed.
               </PublicBodyText>
