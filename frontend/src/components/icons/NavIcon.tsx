@@ -25,6 +25,7 @@ import {
   IconMail,
   IconMessageReport,
   IconShieldCheck,
+  IconLock,
 } from "@/components/icons/appIcons";
 
 /** Available icon types */
@@ -46,7 +47,8 @@ export type IconName =
   | "database"
   | "mail"
   | "feedback"
-  | "safety";
+  | "safety"
+  | "lock";
 
 /** Available icon sizes */
 type IconSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -81,6 +83,7 @@ const iconMap = {
   mail: IconMail,
   feedback: IconMessageReport,
   safety: IconShieldCheck,
+  lock: IconLock,
 } as const;
 
 // Map size to icon pixel dimensions

@@ -50,6 +50,7 @@ nav:
       - API Compatibility Testing: backend/api-compatibility-testing.md
       - Email: backend/email.md
       - Marketing Email: backend/marketing-email.md
+      - Security events: backend/security-events.md
       - FastAPI:
           - Overview: backend/fastapi/index.md
       - FHIR:

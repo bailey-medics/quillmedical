@@ -4,9 +4,10 @@ from datetime import UTC, datetime, timedelta, tzinfo
 
 import pyotp
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import User
+from app.models import SecurityEvent, User
 from app.security import generate_totp_secret
 from app.users.totp import (
     LOCKOUT,
@@ -165,6 +166,25 @@ class TestWrongCodesLockTheAccount:
         db_session.refresh(test_user)
         assert test_user.totp_failed_attempts == 0
         assert totp_locked(test_user, now=MOMENT) is True
+
+    def test_the_lock_is_written_to_the_audit_record(
+        self, db_session: Session, test_user: User
+    ) -> None:
+        for _ in range(MAX_FAILED_ATTEMPTS):
+            record_totp_failure(db_session, test_user, now=MOMENT)
+
+        (row,) = db_session.scalars(select(SecurityEvent))
+        assert row.action == "two_factor_lock"
+        assert row.outcome == "success"
+        assert row.actor_user_id is None
+        assert row.subject_user_id == test_user.id
+
+    def test_a_wrong_code_below_the_limit_writes_no_lock(
+        self, db_session: Session, test_user: User
+    ) -> None:
+        record_totp_failure(db_session, test_user, now=MOMENT)
+
+        assert list(db_session.scalars(select(SecurityEvent))) == []
 
     def test_the_lock_ends_when_its_time_is_up(
         self, db_session: Session, test_user: User

@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.models import User
 from app.security import totp_step_matched
+from app.security_events import record_event
 
 #: Wrong codes in a row before the account's two-factor step locks.
 MAX_FAILED_ATTEMPTS = 3
@@ -67,7 +68,11 @@ def record_totp_failure(
     This commits, deliberately: the route answers a wrong code by
     raising, which rolls the request's transaction back, and a count
     rolled back with it would never reach the limit. Nothing else is
-    pending when it is called, since a wrong code changes nothing else.
+    pending when it is called but the audit row the caller added for
+    the wrong code, which is meant to land with the count.
+
+    Reaching the limit adds a ``two_factor_lock`` row to the audit
+    record.
 
     Args:
         db: Core database session.
@@ -80,6 +85,8 @@ def record_totp_failure(
     if attempts >= MAX_FAILED_ATTEMPTS:
         user.totp_failed_attempts = 0
         user.totp_locked_until = moment + LOCKOUT
+        # With the lock, in the one commit below: neither lands alone.
+        record_event(db, "two_factor_lock", subject=user)
     else:
         user.totp_failed_attempts = attempts
 
