@@ -41,6 +41,15 @@ describe("NoAccessLayout Component", () => {
       ).toHaveAttribute("href", "mailto:info@quill-medical.com");
     });
 
+    it("says how long a reply can take", () => {
+      renderWithMantine(<NoAccessLayout feature="teaching" />);
+      expect(
+        screen.getByText(
+          /We aim to reply within 2 working days, but during busy periods replies can take up to 10 working days\./,
+        ),
+      ).toBeInTheDocument();
+    });
+
     it("uses heading level 1 for page header", () => {
       renderWithMantine(<NoAccessLayout feature="teaching" />);
       const heading = screen.getByRole("heading", { level: 1 });

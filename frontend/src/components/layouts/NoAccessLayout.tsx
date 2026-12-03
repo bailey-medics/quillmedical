@@ -57,7 +57,8 @@ export default function NoAccessLayout({ feature }: NoAccessLayoutProps) {
               >
                 info@quill-medical.com
               </a>{" "}
-              for assistance.
+              for assistance. We aim to reply within 2 working days, but during
+              busy periods replies can take up to 10 working days.
             </>
           }
         />
