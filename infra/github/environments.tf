@@ -140,3 +140,41 @@ resource "github_repository_environment" "db_destructive_migration_review" {
     users = [data.github_user.api_breaking_change_reviewer.id]
   }
 }
+
+# ---------------------------------------------------------------------------
+# Restore test environment - the yearly backup restore test
+# ---------------------------------------------------------------------------
+#
+# .github/workflows/restore-test.yml runs in it, and only a job in it may
+# sign in as the `restore-test` service account (infra/restore-test.tf).
+# That account can make and delete throwaway database instances holding a
+# copy of real people's data, so every run waits for Mark's approval, the
+# scheduled yearly run included, and runs from `main` only.
+#
+# It holds GCP_WIF_PROVIDER, set by hand with
+# `gh secret set GCP_WIF_PROVIDER --env restore-test`, as `app` does.
+#
+# `can_admins_bypass = false`, as for the review environments above: the
+# approval is the point, and an admin is the same person.
+
+resource "github_repository_environment" "restore_test" {
+  repository          = var.github_repository
+  environment         = "restore-test"
+  prevent_self_review = false
+  can_admins_bypass   = false
+
+  reviewers {
+    users = [data.github_user.api_breaking_change_reviewer.id]
+  }
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "restore_test_main" {
+  repository     = var.github_repository
+  environment    = github_repository_environment.restore_test.environment
+  branch_pattern = "main"
+}
