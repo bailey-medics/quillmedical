@@ -267,7 +267,7 @@ live object in a bucket.
 
 ## Phase 4: The restore workflow
 
-- [ ] Add `.github/workflows/restore-test.yml`, started by hand
+- [x] Add `.github/workflows/restore-test.yml`, started by hand
       (`workflow_dispatch`), running in the `restore-test` environment, so
       Mark approves each run. Its steps live in a script,
       `.github/scripts/restore-test/restore-test.sh`, with bats tests
@@ -316,6 +316,17 @@ live object in a bucket.
       has no route into App production's private network and holds no
       production credentials, and it should stay that way. An Actions run
       also leaves its own log, which is part of the evidence.
+      Built as planned, with three additions found while building:
+
+      - **The probe runs first**, as Phase 3 describes: the script's
+        `probe` step asks for an on-demand backup of `quill-core-app` and
+        fails the run if the request is allowed.
+      - **The check's per-line output stays in the admin job's logs.** The
+        workflow learns pass or fail from the job execution's exit code.
+        Reading the lines back would mean giving `restore-test` the right
+        to read the project's logs, which hold far more than this check.
+      - **The run id is passed to the script as an argument**, so the
+        script relies on nothing it happens to inherit.
 
 ## Phase 5: Test a file restore, record the result, and repeat each year
 
