@@ -132,3 +132,4 @@
 - [Turva Review Backport](2026-11-19-turva-review-backport-plan.md)
 - [Quill Uses mark-house-style](2026-11-24-quill-uses-mark-house-style-plan.md)
 - [Play Videos Before Assessment](2026-11-25-play-videos-before-assessment-plan.md)
+- [Yearly Backup Restore Test](2026-12-03-yearly-backup-restore-test-plan.md)
