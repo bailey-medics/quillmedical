@@ -41,7 +41,8 @@ createRoot(document.getElementById("root")!).render(
               .
             </PublicBodyText>
             <PublicBodyText justify="centre">
-              We aim to respond to all enquiries within two working days.
+              We aim to reply within 2 working days, but during busy periods
+              replies can take up to 10 working days.
             </PublicBodyText>
           </Stack>
         </Container>
