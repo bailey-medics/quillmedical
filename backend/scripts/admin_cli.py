@@ -13,7 +13,7 @@ Environment Variables:
                       send-newsletter, accessibility-reminder,
                       apply-retention, send-teaching-reminders,
                       finish-exams-out-of-time, set-records-kept,
-                      sync-teaching, sync-frameworks.
+                      sync-teaching, sync-frameworks, restore-check.
     ADMIN_USERNAME:   Required.  Target username.
     ADMIN_EMAIL:      Required for create-superadmin.
     ADMIN_PASSWORD:   Required for create-superadmin.
@@ -45,6 +45,10 @@ Environment Variables:
     sync-frameworks does, and carries on if that fails.
     show-migration takes none either - it prints the revision the database
     is at (`alembic current`) and changes nothing.
+    restore-check reads RESTORE_DB_HOST, the private address of a restored
+    copy of the core database, and compares it with the live one. It
+    prints each check with yes or no, never a count, and changes nothing.
+    See restore_check().
 
 Usage (Cloud Run Job):
     gcloud run jobs execute quill-admin-staging \\
@@ -394,6 +398,75 @@ def show_migration() -> int:
     except Exception as exc:
         print(f"✗ Could not read the revision: {exc}", file=sys.stderr)
         return 1
+
+
+def _alembic_parent(revision: str) -> str | None:
+    """The revision a migration follows, or None for the first one."""
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    script = ScriptDirectory.from_config(
+        Config(os.path.join(proj_root, "alembic.ini"))
+    )
+    found = script.get_revision(revision)
+    if found is None:
+        return None
+
+    down = found.down_revision
+    if down is None or isinstance(down, str):
+        return down
+
+    return down[0] if len(down) == 1 else None
+
+
+def restore_check() -> int:
+    """Check a restored copy of the core database against the live one.
+
+    The yearly restore test restores the newest backup into a throwaway
+    instance and runs this with RESTORE_DB_HOST set to its private
+    address. The copy carries the backup's users, so the live user and
+    password sign in to it. Both connections are read only.
+
+    Refuses when RESTORE_DB_HOST is the live host, so the check can never
+    be pointed at production twice over and report a copy that does not
+    exist.
+    """
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
+
+    from app.config import settings
+    from app.restore_check import copy_url, read_only_connect_args, run_check
+
+    env = _require_env("RESTORE_DB_HOST")
+    copy_host = env["RESTORE_DB_HOST"]
+
+    if copy_host.lower() == settings.CORE_DB_HOST.strip().lower():
+        print(
+            "ERROR: RESTORE_DB_HOST is the live database's host. "
+            "Point it at the restored copy.",
+            file=sys.stderr,
+        )
+        return 1
+
+    live_url = make_url(settings.CORE_DATABASE_URL)
+    restored_url = copy_url(settings.CORE_DATABASE_URL, copy_host)
+    live_engine = create_engine(
+        live_url, connect_args=read_only_connect_args(live_url)
+    )
+    copy_engine = create_engine(
+        restored_url, connect_args=read_only_connect_args(restored_url)
+    )
+
+    try:
+        report = run_check(live_engine, copy_engine, _alembic_parent)
+    finally:
+        live_engine.dispose()
+        copy_engine.dispose()
+
+    for line in report.lines():
+        print(line)
+
+    return 0 if report.passed else 1
 
 
 def accessibility_reminder() -> int:
@@ -931,6 +1004,11 @@ ACTIONS: dict[str, tuple[Callable[[], int], str]] = {
     "delete-passport": (
         delete_passport,
         "Delete a test holder's passport, archived for 30 days",
+    ),
+    "restore-check": (
+        restore_check,
+        "Check a restored copy of the database at RESTORE_DB_HOST (yes or "
+        "no only)",
     ),
     "smoke-test": (
         smoke_test,

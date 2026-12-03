@@ -112,8 +112,10 @@ because Terraform and every service name that instance.
      --point-in-time=<time, in UTC> --project=quill-medical-app
    ```
 
-3. Check the copy has every table, and that no table came back empty,
-   before going further.
+3. Check the copy with the admin job's `restore-check` action. Run the
+   job with `ADMIN_ACTION=restore-check` and `RESTORE_DB_HOST` set to the
+   copy's private address. It compares the copy with the live database
+   and prints only yes or no.
 4. Restore the same backup onto `quill-core-app`. This overwrites it.
 5. Delete the new instance.
 
