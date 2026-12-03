@@ -1231,3 +1231,65 @@ class TestSyncFrameworks:
         from scripts.admin_cli import ACTIONS
 
         assert "sync-frameworks" in ACTIONS
+
+
+class TestRestoreCheck:
+    """Tests for the restore-check action's guards."""
+
+    def test_refuses_without_a_restore_host(self) -> None:
+        from scripts.admin_cli import restore_check
+
+        with (
+            patch.dict(os.environ, {"RESTORE_DB_HOST": ""}, clear=False),
+            pytest.raises(SystemExit) as exit_info,
+        ):
+            restore_check()
+
+        assert exit_info.value.code == 1
+
+    def test_refuses_when_pointed_at_the_live_host(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from app.config import settings
+        from scripts.admin_cli import restore_check
+
+        live_host = f" {settings.CORE_DB_HOST.upper()} "
+
+        with (
+            patch.dict(
+                os.environ, {"RESTORE_DB_HOST": live_host}, clear=False
+            ),
+            patch("app.restore_check.run_check") as run_check,
+        ):
+            result = restore_check()
+
+        assert result == 1
+        run_check.assert_not_called()
+        assert "live database" in capsys.readouterr().err
+
+    def test_prints_each_check_and_fails_when_one_fails(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from app.restore_check import CheckResult, Report
+        from scripts.admin_cli import restore_check
+
+        report = Report(
+            results=[
+                CheckResult("The copy answers", True),
+                CheckResult("Every table is there", False),
+            ]
+        )
+
+        with (
+            patch.dict(
+                os.environ, {"RESTORE_DB_HOST": "10.9.9.9"}, clear=False
+            ),
+            patch("app.restore_check.run_check", return_value=report),
+        ):
+            result = restore_check()
+
+        out = capsys.readouterr().out
+        assert result == 1
+        assert "The copy answers: yes" in out
+        assert "Every table is there: no" in out
+        assert "1 of 2 checks passed" in out

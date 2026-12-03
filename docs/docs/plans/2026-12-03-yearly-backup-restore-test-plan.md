@@ -165,7 +165,7 @@ live object in a bucket.
 
 ## Phase 2: An admin job action that checks a restored copy
 
-- [ ] Add a `restore-check` action to `backend/scripts/admin_cli.py`,
+- [x] Add a `restore-check` action to `backend/scripts/admin_cli.py`,
       with tests in `backend/tests/admin_cli_test.py`. The admin Cloud Run
       job already runs inside the VPC and can reach a private address, so
       the check runs there. No person and no laptop connects to the copy.
@@ -204,6 +204,11 @@ live object in a bucket.
       check names and yes or no only, and a total such as "7 of 7 checks
       passed". Tests cover each check failing on its own, the refusal when
       the two hosts are the same, and that no count appears in the output.
+      Built as `backend/app/restore_check.py`, with its tests beside it in
+      `restore_check_test.py`, and the action's guards tested in
+      `backend/tests/admin_cli_test.py`. The constraint check reads
+      `pg_constraint`, so it only runs against PostgreSQL; the SQLite
+      tests cover it through `compare()` instead.
 
 ## Phase 3: A restore-test identity, in Terraform
 
