@@ -330,7 +330,7 @@ live object in a bucket.
 
 ## Phase 5: Test a file restore, record the result, and repeat each year
 
-- [ ] Add a file restore check to the same script. It never touches a real
+- [x] Add a file restore check to the same script. It never touches a real
       passport. It writes a small canary object, `restore-test/canary-<run
       id>`, into `quill-passports-app` (the bucket that matters most and is
       versioned), overwrites it, deletes it, brings back the first version
@@ -342,7 +342,7 @@ live object in a bucket.
       limiting it to the `restore-test/` prefix, added to Phase 3's
       Terraform in this phase.
 
-- [ ] Write the result. The script prints a short markdown record to the
+- [x] Write the result. The script prints a short markdown record to the
       run's job summary. The record is kept in Mark's private company
       governance records, not in this repository, as Mark chose in `/g`.
       After each run, a Claude session on the dev box reads the summary
@@ -363,12 +363,17 @@ live object in a bucket.
       that the record has every field and nothing that looks like an email
       address.
 
-- [ ] Add a yearly `schedule` to the workflow, in May, a month before
+- [x] Add a yearly `schedule` to the workflow, in May, a month before
       the toolkit's 30 June deadline. A scheduled run still waits for Mark's approval in
       the `restore-test` environment, so it reminds rather than runs alone.
       Add a line to `docs/docs/infrastructure/backup-and-restore.md` from
       Phase 1 saying the yearly test exists, when it runs, and that its
       records are kept privately, without naming where.
+      Built as planned. The schedule is `0 8 1 5 *`, 1 May at 08:00 UTC.
+      The canary is checked by generation number rather than by listing
+      the bucket, because the IAM condition limits the account to objects
+      under `restore-test/`, and listing is a permission on the whole
+      bucket.
 
 ## Decisions
 

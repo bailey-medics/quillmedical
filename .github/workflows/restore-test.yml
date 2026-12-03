@@ -18,6 +18,11 @@
 name: Restore test
 
 on:
+  # Once a year, on 1 May at 08:00 UTC, a month before the toolkit's
+  # 30 June deadline. The run still waits for Mark's approval, so the
+  # schedule reminds rather than runs alone.
+  schedule:
+    - cron: "0 8 1 5 *"
   workflow_dispatch:
 
 permissions:
@@ -58,11 +63,24 @@ jobs:
       - name: Restore the newest backup and check it
         run: bash .github/scripts/restore-test/restore-test.sh restore "${RUNNER_TEMP}/restore-state" "${GITHUB_RUN_ID}"
 
+      # A canary under restore-test/ in the passports bucket, never a real
+      # passport: proves object versioning brings a lost file back.
+      - name: Check a deleted file comes back from its versions
+        run: bash .github/scripts/restore-test/restore-test.sh files "${RUNNER_TEMP}/restore-state" "${GITHUB_RUN_ID}"
+
       # Runs whatever happened above, so a failed run never leaves a copy
       # of real data in a spare instance.
       - name: Delete the copy, and prove it is gone
         if: always()
         run: bash .github/scripts/restore-test/restore-test.sh teardown "${RUNNER_TEMP}/restore-state"
+
+      # The run's record, in the job summary: date, backup, times, each
+      # check yes or no, and what was torn down. It names no user and
+      # gives no count. A Claude session on the dev box copies it into
+      # Mark's private records after the run.
+      - name: Write the record
+        if: always()
+        run: bash .github/scripts/restore-test/restore-test.sh record "${RUNNER_TEMP}/restore-state" "${GITHUB_STEP_SUMMARY}" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
   notify-failure:
     name: Notify failure (restore test)
