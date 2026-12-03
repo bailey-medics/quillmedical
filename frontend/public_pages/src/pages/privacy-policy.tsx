@@ -26,7 +26,7 @@ import { Link, List, Section } from "../statementParts";
 import "../global-styles";
 import { createRoot } from "react-dom/client";
 
-const VERSION = "1.2";
+const VERSION = "1.3";
 
 const EFFECTIVE = "3 December 2026";
 
@@ -242,7 +242,12 @@ createRoot(document.getElementById("root")!).render(
                     page, your browser type and your account. Sign-in attempts
                     from each internet address are counted for a minute so that
                     we can slow down repeated attempts, and the count is not
-                    stored.
+                    stored. We also keep a record of security events on your
+                    account: each sign-in and failed sign-in, each time
+                    two-factor is locked after wrong codes, and each change to
+                    your password, your email address or two-factor, with the
+                    time and whether it succeeded. This record holds no
+                    password, no code and no IP address.
                   </>,
                   <>
                     <strong>Why</strong> - to stop unauthorised access, to find
@@ -257,8 +262,9 @@ createRoot(document.getElementById("root")!).render(
                   </>,
                   <>
                     <strong>How long</strong> - server logs and error reports
-                    for 30 days. Your two-factor secret until you turn
-                    two-factor off or your account is deleted.
+                    for 30 days. The record of security events for two years.
+                    Your two-factor secret until you turn two-factor off or your
+                    account is deleted.
                   </>,
                 ]}
               />
@@ -767,6 +773,12 @@ createRoot(document.getElementById("root")!).render(
                   </>,
                   <>
                     <strong>Server logs and error reports</strong> - 30 days.
+                  </>,
+                  <>
+                    <strong>
+                      The record of security events on your account
+                    </strong>{" "}
+                    - two years.
                   </>,
                   <>
                     <strong>Your answer about news and updates</strong> - while

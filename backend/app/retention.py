@@ -1,14 +1,16 @@
 """Deleting what the privacy policy says is no longer kept.
 
 Section 7 of the privacy policy gives a period for each kind of data.
-Three of them are carried out here, from the database alone:
+Four of them are carried out here, from the database alone:
 
 - an assessor invitation nobody accepted, 90 days after it expires
 - feedback, two years after it was sent
+- a row of the audit record of security events, two years after it
+  was written
 - the record of somebody's answers about news and updates, six years
   after the last one
 
-A fourth is found here and **not** carried out: a sponsor's training
+A fifth is found here and **not** carried out: a sponsor's training
 records about somebody whose account is closed, once the period that
 sponsor has given has passed. Deleting those cannot be undone once the
 backups have turned over, so the run writes each as a
@@ -27,7 +29,7 @@ nothing listed. One organisation's period ending takes
 that organisation's records only: somebody enrolled at two keeps the
 other's.
 
-A fifth is found the same way: the closed account itself, once two
+A sixth is found the same way: the closed account itself, once two
 years have passed and no training records are left on it. It too is
 written as a row for a person to decide.
 
@@ -64,6 +66,7 @@ from app.models import (
     MarketingPreferenceChange,
     OrgUnit,
     RetentionReview,
+    SecurityEvent,
     User,
 )
 from app.passport_storage import archive_passport
@@ -80,6 +83,10 @@ UNACCEPTED_INVITE_KEPT = timedelta(days=90)
 
 #: How long feedback is kept after it was sent. Two years.
 FEEDBACK_KEPT = timedelta(days=2 * 365)
+
+#: How long a row of the audit record of security events is kept. Two
+#: years, as section 7 of the privacy policy says.
+SECURITY_EVENTS_KEPT = timedelta(days=2 * 365)
 
 #: How long the record of somebody's marketing answers is kept after the
 #: last of them. Six years.
@@ -113,6 +120,7 @@ class RetentionResult:
         unaccepted_invites: Assessor invitations nobody accepted.
         feedback: Feedback messages.
         marketing_records: Rows recording an answer about news and updates.
+        security_events: Rows of the audit record of security events.
         newly_awaiting: Closed accounts whose records at an organisation
             came due a decision on this run.
         newly_awaiting_accounts: Closed accounts that themselves came due
@@ -125,6 +133,7 @@ class RetentionResult:
     unaccepted_invites: int
     feedback: int
     marketing_records: int
+    security_events: int = 0
     newly_awaiting: int = 0
     newly_awaiting_accounts: int = 0
     awaiting: int = 0
@@ -176,6 +185,24 @@ def _old_feedback_ids(db: Session, now: datetime) -> list[int]:
         db.scalars(
             select(Feedback.id).where(Feedback.created_at < earliest_kept)
         )
+    )
+
+
+def _old_security_events(db: Session, now: datetime) -> int:
+    """How many rows of the audit record are older than they are kept.
+
+    Counted, not listed: a busy year of sign-ins is too many ids to
+    hold, and the delete names them by the same date.
+    """
+    earliest_kept = now - SECURITY_EVENTS_KEPT
+
+    return (
+        db.scalar(
+            select(func.count())
+            .select_from(SecurityEvent)
+            .where(SecurityEvent.created_at < earliest_kept)
+        )
+        or 0
     )
 
 
@@ -789,6 +816,7 @@ def apply_retention(
     """
     invite_ids = _unaccepted_invite_ids(db, now)
     feedback_ids = _old_feedback_ids(db, now)
+    security_events = _old_security_events(db, now)
     user_ids = _users_with_old_marketing_records(db, now)
 
     marketing_records = 0
@@ -816,6 +844,14 @@ def apply_retention(
             )
         if feedback_ids:
             db.execute(delete(Feedback).where(Feedback.id.in_(feedback_ids)))
+        if security_events:
+            # The one place a row of the audit record is removed. A
+            # statement, which the model's listeners do not see.
+            db.execute(
+                delete(SecurityEvent).where(
+                    SecurityEvent.created_at < now - SECURITY_EVENTS_KEPT
+                )
+            )
         if user_ids:
             db.execute(
                 delete(MarketingPreferenceChange).where(
@@ -828,6 +864,7 @@ def apply_retention(
         unaccepted_invites=len(invite_ids),
         feedback=len(feedback_ids),
         marketing_records=marketing_records,
+        security_events=security_events,
         newly_awaiting=newly_awaiting,
         newly_awaiting_accounts=newly_accounts,
         awaiting=awaiting,
@@ -875,6 +912,7 @@ def main() -> int:
 
     print(f"{verb} {result.unaccepted_invites} unaccepted invitations")
     print(f"{verb} {result.feedback} feedback messages")
+    print(f"{verb} {result.security_events} security events")
     listed = "Listed" if apply else "Would list"
     print(
         f"{listed} {result.newly_awaiting} closed accounts whose records "

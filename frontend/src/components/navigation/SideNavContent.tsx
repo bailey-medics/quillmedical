@@ -518,6 +518,13 @@ export default function SideNavContent({
               href: "/admin/retention",
               icon: showIcons ? "database" : undefined,
             } satisfies NavItem,
+            // Operator-only too: who signed in and who changed an
+            // account, across every organisation.
+            {
+              label: "Security events",
+              href: "/admin/security-events",
+              icon: showIcons ? "lock" : undefined,
+            } satisfies NavItem,
             // Operator-only too: syncing the frameworks by hand, which
             // belong to every organisation at once.
             {

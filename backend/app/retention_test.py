@@ -22,11 +22,13 @@ from app.models import (
     MarketingPreferenceChange,
     OrgUnit,
     RetentionReview,
+    SecurityEvent,
     User,
 )
 from app.retention import (
     FEEDBACK_KEPT,
     MARKETING_RECORD_KEPT,
+    SECURITY_EVENTS_KEPT,
     UNACCEPTED_INVITE_KEPT,
     apply_retention,
 )
@@ -123,6 +125,20 @@ def _answer(db: Session, user: User, *, created_at: datetime) -> None:
     db.flush()
 
 
+def _security_event(
+    db: Session, subject: User | None, *, created_at: datetime
+) -> None:
+    row = SecurityEvent(
+        action="sign_in",
+        outcome="success",
+        actor_user_id=subject.id if subject else None,
+        subject_user_id=subject.id if subject else None,
+    )
+    row.created_at = created_at
+    db.add(row)
+    db.flush()
+
+
 def _count(db: Session, model: type) -> int:
     return db.scalar(select(func.count()).select_from(model)) or 0
 
@@ -191,6 +207,55 @@ class TestFeedback:
 
         assert result.feedback == 1
         assert list(db_session.scalars(select(Feedback.message))) == ["recent"]
+
+
+class TestSecurityEvents:
+    """The audit record: each row deleted two years after it was written."""
+
+    def test_the_period_is_two_years(self) -> None:
+        assert SECURITY_EVENTS_KEPT == timedelta(days=730)
+
+    def test_an_old_row_goes_and_a_recent_row_stays(
+        self, db_session: Session
+    ) -> None:
+        user = _user(db_session, "clinician@example.nhs.uk")
+        old = NOW - SECURITY_EVENTS_KEPT - A_DAY
+        recent = NOW - SECURITY_EVENTS_KEPT + A_DAY
+        _security_event(db_session, user, created_at=old)
+        _security_event(db_session, None, created_at=old)
+        _security_event(db_session, user, created_at=recent)
+
+        result = apply_retention(db_session, NOW, apply=True)
+
+        assert result.security_events == 2
+        assert [
+            row.replace(tzinfo=UTC)
+            for row in db_session.scalars(select(SecurityEvent.created_at))
+        ] == [recent]
+
+    def test_a_report_counts_and_leaves_every_row(
+        self, db_session: Session
+    ) -> None:
+        _security_event(
+            db_session, None, created_at=NOW - SECURITY_EVENTS_KEPT - A_DAY
+        )
+
+        result = apply_retention(db_session, NOW, apply=False)
+
+        assert result.security_events == 1
+        assert _count(db_session, SecurityEvent) == 1
+
+    def test_the_account_it_is_about_is_left(
+        self, db_session: Session
+    ) -> None:
+        user = _user(db_session, "clinician@example.nhs.uk")
+        _security_event(
+            db_session, user, created_at=NOW - SECURITY_EVENTS_KEPT - A_DAY
+        )
+
+        apply_retention(db_session, NOW, apply=True)
+
+        assert _count(db_session, User) == 1
 
 
 class TestMarketingRecords:
