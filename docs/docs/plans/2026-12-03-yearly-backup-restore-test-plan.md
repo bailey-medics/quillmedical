@@ -212,7 +212,7 @@ live object in a bucket.
 
 ## Phase 3: A restore-test identity, in Terraform
 
-- [ ] Add a service account `restore-test` in `infra/runtime-identities.tf`,
+- [x] Add a service account `restore-test` in `infra/runtime-identities.tf`,
       reached from GitHub Actions through the existing Workload Identity
       Federation pool, and only from a new GitHub environment named
       `restore-test` with Mark as its required reviewer. This identity is
@@ -237,13 +237,33 @@ live object in a bucket.
         `roles/run.developer` on the admin job alone, so it can execute it
         with `RESTORE_DB_HOST` set.
 
-      The last step of this phase is a test that the guard holds: from the
-      `restore-test` identity, an attempt to restore into `quill-core-app`
-      must be refused. A short script in `.github/scripts/restore-test/`
-      runs that check with a dry run and is part of Phase 4's workflow.
+      The test that the guard holds runs in Phase 4's workflow, before
+      anything is restored: as `restore-test`, it asks for an on-demand
+      backup of `quill-core-app`, which needs admin rights on that
+      instance. The request must be refused. If it is allowed, the
+      condition is not working: the run stops and posts to Slack, and the
+      only effect is one extra on-demand backup, which harms nothing.
+      Google's documentation could not be read from the build session to
+      confirm the condition covers every permission, so this probe is what
+      proves it, and a wrong guess fails closed.
+
       If Cloud SQL's IAM conditions cannot express the name limit, Phase 3
       stops and asks Mark, because the script's own name check would then
       be the only guard between this account and the live instance.
+      Built as `infra/restore-test.tf`. The account is bound to the
+      subject GitHub gives a job in the `restore-test` environment,
+      `repo:bailey-medics/quillmedical:environment:restore-test`, rather
+      than to the whole repository, so no other workflow can act as it.
+      It also holds `roles/compute.networkViewer`, to put the copy on the
+      private network, and `roles/run.viewer` on the admin job, to wait
+      for the check to finish.
+
+      After this phase merges, Mark:
+
+      1. Runs `just terraform-github`, which makes the `restore-test`
+         environment.
+      2. Runs `gh secret set GCP_WIF_PROVIDER --env restore-test`, with
+         the same value the `app` environment holds.
 
 ## Phase 4: The restore workflow
 
