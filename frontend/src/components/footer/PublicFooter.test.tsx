@@ -15,6 +15,19 @@ describe("PublicFooter", () => {
     expect(logo).toBeInTheDocument();
   });
 
+  it("shows the Cyber Essentials logo, linked to the company information", () => {
+    renderWithMantine(<PublicFooter />);
+    const link = screen.getByRole("link", {
+      name: "Bailey Medics Ltd is Cyber Essentials certified",
+    });
+
+    expect(link).toHaveAttribute("href", "/company-information");
+    expect(link.querySelector("img")).toHaveAttribute(
+      "src",
+      "/cyber-essentials-logo.png",
+    );
+  });
+
   it("renders the description text", () => {
     renderWithMantine(<PublicFooter />);
     expect(

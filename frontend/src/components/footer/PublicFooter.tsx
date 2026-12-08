@@ -87,6 +87,15 @@ export default function PublicFooter() {
           <PublicBodyText>
             Online learning and assessment for clinicians, built by clinicians.
           </PublicBodyText>
+          {/* The certificate is renewed every year: take this logo
+              down if it lapses. */}
+          <a className={classes.certification} href="/company-information">
+            <img
+              src={publicAsset("/cyber-essentials-logo.png")}
+              alt="Bailey Medics Ltd is Cyber Essentials certified"
+              className={classes.certificationImage}
+            />
+          </a>
         </div>
         <div className={classes.groups}>{groups}</div>
       </Container>
