@@ -5,6 +5,7 @@ import PublicFeatureCardGrid from "@/components/feature-card/PublicFeatureCardGr
 import {
   IconBell,
   IconBuildingHospital,
+  IconCertificate,
   IconDatabase,
   IconEyeOff,
   IconLock,
@@ -72,6 +73,14 @@ createRoot(document.getElementById("root")!).render(
               icon={IconBell}
               title="Watched around the clock"
               body="Errors and outages alert us straight away, and a major outage phones our on-call team immediately."
+            />
+            {/* The certificate is renewed every year: take this card
+                down if it lapses. */}
+            <PublicFeatureCard
+              icon={IconCertificate}
+              title="Cyber Essentials certified"
+              body="Bailey Medics Ltd, the company behind Quill, holds Cyber Essentials, the UK government-backed scheme for cyber security. It covers the whole organisation."
+              href="/company-information"
             />
             <PublicFeatureCard
               icon={IconEyeOff}
