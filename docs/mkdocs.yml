@@ -90,6 +90,7 @@ nav:
       - Remote admin tasks: infrastructure/admin.md
       - Terraform and the deploy: infrastructure/terraform-and-the-deploy.md
       - Monitoring and alerting: infrastructure/monitoring.md
+      - Backup and restore: infrastructure/backup-and-restore.md
   - GitHub:
       - Overview: github/index.md
   - CI/CD:
