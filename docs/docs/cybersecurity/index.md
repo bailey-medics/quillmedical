@@ -103,6 +103,10 @@ Anti-enumeration prevents attackers from discovering valid usernames or email ad
 - **Forgot password**: Always returns `{"detail": "ok"}` - does not reveal whether the email is registered.
 - **Conversation access**: Returns 404 "not found" (not 403 "forbidden") for unauthorised conversation access, preventing insecure direct object reference (IDOR) enumeration.
 
+### The audit record of security events
+
+Each sign-in and failed sign-in, each two-factor lockout, and each change to a password, an email address or two-factor is written to the `security_event` table: who did it, whose account, when and how it went. A row is only ever added, holds no secret and no network address, and is deleted after two years. Only an operator of Quill reads it, on the "Security events" screen in the admin section. See [The audit record of security events](../backend/security-events.md) for what is recorded and what is not yet.
+
 ## Authorisation
 
 ### Platform role

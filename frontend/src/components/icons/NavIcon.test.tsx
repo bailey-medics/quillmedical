@@ -124,6 +124,7 @@ describe("NavIcon Component", () => {
       "adjustments",
       "feedback",
       "safety",
+      "lock",
     ] as const;
 
     iconNames.forEach((iconName) => {

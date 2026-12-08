@@ -723,6 +723,13 @@ export const routes: RouteObject[] = [
                 path: "organisations/:id/retention",
                 lazy: lazyFrom(loadAdmin, "OrgRecordsKeptPage"),
               },
+              // Operator-only too: the audit record of sign-ins and
+              // account changes spans every organisation.
+              {
+                path: "security-events",
+                lazy: lazyFrom(loadAdmin, "AdminSecurityEventsPage"),
+                handle: { safeForReload: true },
+              },
             ],
           },
           // The Newsletter section. Who may use it is decided in one

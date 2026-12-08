@@ -21,6 +21,7 @@ export { default as AdminBankDetailPage } from "./teaching/AdminBankDetailPage";
 export { default as AdminBankOrgSettingsPage } from "./teaching/AdminBankOrgSettingsPage";
 export { default as AdminFeedbackPage } from "./feedback/AdminFeedbackPage";
 export { default as AdminRetentionPage } from "./retention/AdminRetentionPage";
+export { default as AdminSecurityEventsPage } from "./security-events/AdminSecurityEventsPage";
 export { default as AdminNewsletterPage } from "./newsletter/AdminNewsletterPage";
 export { default as AdminOrganisationsPage } from "./organisations/AdminOrganisationsPage";
 export { default as AdminPage } from "../AdminPage";

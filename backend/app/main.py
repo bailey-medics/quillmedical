@@ -150,6 +150,8 @@ from app.security import (
     verify_password,
     verify_password_reset_token,
 )
+from app.security_events import record_event, record_refusal
+from app.security_events_router import router as security_events_router
 from app.users.errors import UserAdminError
 from app.users.identity import end_sessions
 from app.users.invites import accept_external_invite
@@ -209,6 +211,7 @@ router.include_router(inbox_router)
 router.include_router(marketing_router)
 router.include_router(newsletter_admin_router)
 router.include_router(retention_router)
+router.include_router(security_events_router)
 router.include_router(push_router)
 
 # Permanent API-compatibility test harness (item 19) - always false in real
@@ -645,13 +648,20 @@ def login(
         select(User).where(User.username == data.username.strip())
     )
 
+    # Each refusal below is written to the audit record before it is
+    # answered. All three that say "Invalid credentials" write one row,
+    # so the time taken still does not tell them apart. The username
+    # typed is never stored: people type passwords into that box.
+
     # A username with no account still costs a password check, so the
     # time taken does not say which usernames exist.
     if not user:
         spend_password_check(data.password)
+        record_refusal(db, "sign_in", "unknown_username")
         raise HTTPException(400, "Invalid credentials")
 
     if not verify_password(data.password, user.password_hash):
+        record_refusal(db, "sign_in", "wrong_password", subject=user)
         raise HTTPException(400, "Invalid credentials")
 
     # A deactivated account answers exactly as a wrong password does, so
@@ -659,9 +669,12 @@ def login(
     # after the password, so both replies take the same time, and before
     # the verification step, so no email goes to a closed account.
     if not user.is_active:
+        record_refusal(db, "sign_in", "account_closed", subject=user)
         raise HTTPException(400, "Invalid credentials")
 
     if not user.email_verified:
+        # Before the email, so one that cannot be sent loses no row.
+        record_refusal(db, "sign_in", "email_not_verified", subject=user)
         token = create_email_verify_token(user.email)
         verify_url = f"{settings.FRONTEND_URL}/verify-email?token={token}"
         send_email(
@@ -687,8 +700,12 @@ def login(
                 },
             )
         if totp_locked(user):
+            record_refusal(db, "sign_in", "two_factor_locked", subject=user)
             raise _totp_locked_error()
         if not use_totp_code(db, user, data.totp_code):
+            # Saved by the commit in `record_totp_failure`, with the
+            # count of wrong codes.
+            record_event(db, "sign_in", subject=user, refused_for="wrong_code")
             record_totp_failure(db, user)
             raise HTTPException(
                 status_code=400,
@@ -704,6 +721,8 @@ def login(
     if password_needs_rehash(user.password_hash):
         user.password_hash = hash_password(data.password)
         db.add(user)
+
+    record_event(db, "sign_in", actor=user, subject=user)
 
     roles = [r.name for r in user.roles]
     access = create_access_token(user.id, user.token_version)
@@ -921,6 +940,9 @@ def _confirm_email_change(
     user.email_verified = True
     user.pending_email = None
     end_sessions(user)
+    # The link went to the new address and was followed, which is the
+    # proof of who did this.
+    record_event(db, "email_change", actor=user, subject=user)
 
     return DetailResponse(detail="verified")
 
@@ -1163,6 +1185,9 @@ def reset_password(
     # it, and nobody is refused at login as unconfirmed straight after.
     user.email_verified = True
     db.add(user)
+    # The link went to their address and was followed, which is the
+    # proof of who did this.
+    record_event(db, "password_reset", actor=user, subject=user)
 
     # Somebody whose account was made for them never saw a registration
     # form, so the invite's page asks the marketing question and the
@@ -1330,8 +1355,24 @@ def totp_verify(
             },
         )
     if totp_locked(current_user):
+        record_refusal(
+            db,
+            "two_factor_enable",
+            "two_factor_locked",
+            actor=current_user,
+            subject=current_user,
+        )
         raise _totp_locked_error()
     if not use_totp_code(db, current_user, payload.code):
+        # Saved by the commit in `record_totp_failure`, with the count
+        # of wrong codes.
+        record_event(
+            db,
+            "two_factor_enable",
+            actor=current_user,
+            subject=current_user,
+            refused_for="wrong_code",
+        )
         record_totp_failure(db, current_user)
         raise HTTPException(
             status_code=400,
@@ -1340,6 +1381,9 @@ def totp_verify(
 
     current_user.is_totp_enabled = True
     db.add(current_user)
+    record_event(
+        db, "two_factor_enable", actor=current_user, subject=current_user
+    )
 
     return DetailResponse(detail="enabled")
 
@@ -1374,6 +1418,13 @@ def totp_disable(
         HTTPException: 400 if password is incorrect.
     """
     if not verify_password(data.password, current_user.password_hash):
+        record_refusal(
+            db,
+            "two_factor_disable",
+            "wrong_password",
+            actor=current_user,
+            subject=current_user,
+        )
         raise HTTPException(status_code=400, detail="Incorrect password")
 
     current_user.is_totp_enabled = False
@@ -1382,6 +1433,9 @@ def totp_disable(
     current_user.totp_failed_attempts = 0
     current_user.totp_locked_until = None
     db.add(current_user)
+    record_event(
+        db, "two_factor_disable", actor=current_user, subject=current_user
+    )
 
     return DetailResponse(detail="disabled")
 
@@ -1413,6 +1467,13 @@ def change_password(
             does not meet requirements.
     """
     if not verify_password(data.current_password, current_user.password_hash):
+        record_refusal(
+            db,
+            "password_change",
+            "wrong_password",
+            actor=current_user,
+            subject=current_user,
+        )
         raise HTTPException(
             status_code=400, detail="Current password is incorrect"
         )
@@ -1430,6 +1491,9 @@ def change_password(
     current_user.password_hash = hash_password(data.new_password)
     current_user.token_version += 1  # Invalidate all existing sessions
     db.add(current_user)
+    record_event(
+        db, "password_change", actor=current_user, subject=current_user
+    )
     db.commit()
 
     # Re-issue cookies so the current session stays authenticated
@@ -1606,6 +1670,13 @@ def update_profile(
         if not verify_password(
             data.current_password, current_user.password_hash
         ):
+            record_refusal(
+                db,
+                "email_change",
+                "wrong_password",
+                actor=current_user,
+                subject=current_user,
+            )
             raise HTTPException(
                 status_code=400, detail="Current password is incorrect"
             )

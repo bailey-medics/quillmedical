@@ -17,7 +17,7 @@ The schema includes:
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Any, Literal, get_args
 
 from sqlalchemy import (
     JSON,
@@ -2205,3 +2205,169 @@ class Feedback(Base):
     )
 
     user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+
+
+#: What somebody did, or tried to do, that the audit record keeps.
+#: Validated in code, as ``PLATFORM_ROLES`` is, so a new one needs no
+#: migration. Each is named for the act, and ``outcome`` says how it went.
+SecurityAction = Literal[
+    "sign_in",
+    "two_factor_lock",
+    "two_factor_enable",
+    "two_factor_disable",
+    "password_change",
+    "password_reset",
+    "email_change",
+]
+
+SECURITY_ACTIONS: tuple[str, ...] = get_args(SecurityAction)
+
+#: How an act went. Two values, held by a constraint.
+SecurityOutcome = Literal["success", "refused"]
+
+SECURITY_OUTCOMES: tuple[str, ...] = get_args(SecurityOutcome)
+
+#: Why an act was refused. Validated in code, so a new one needs no
+#: migration.
+SecurityReason = Literal[
+    "unknown_username",
+    "wrong_password",
+    "account_closed",
+    "email_not_verified",
+    "two_factor_locked",
+    "wrong_code",
+]
+
+SECURITY_REASONS: tuple[str, ...] = get_args(SecurityReason)
+
+#: The longest request id a row holds. A caller may send its own, so
+#: what is stored is cut to this.
+MAX_SECURITY_EVENT_REQUEST_ID = 64
+
+
+class AppendOnlyError(Exception):
+    """A row that is only ever added was about to be changed or removed."""
+
+
+class SecurityEvent(Base):
+    """One security event: who did what to which account, and when.
+
+    The audit record. A row for each sign-in and failed sign-in, each
+    two-factor lockout, and each change to how an account is signed in
+    to. It answers "who signed in, and who changed this account?" after
+    the request logs have gone.
+
+    **A row is only ever added.** Nothing in the application changes or
+    removes one: the listeners below refuse both. The one exception is
+    the retention run, which deletes rows past the period they are kept
+    for, with a statement the listeners do not see.
+
+    **It holds no secret and no network address.** No password, code,
+    token or typed username is stored, and no address the request came
+    from. ``request_id`` finds the request in the server logs, which
+    hold the address for as long as they are kept.
+
+    Written through ``app.security_events``, never directly.
+
+    Attributes:
+        id: Primary key.
+        action: One of ``SECURITY_ACTIONS``.
+        outcome: One of ``SECURITY_OUTCOMES``.
+        reason: Why it was refused, one of ``SECURITY_REASONS``. Null
+            when it was not refused.
+        actor_user_id: Who did it, once they had proved who they are.
+            Null when nobody had: a failed sign-in, or the application
+            acting by itself, as a lockout is. Null too once that
+            account is deleted.
+        subject_user_id: The account it was done to. Null when there is
+            none, as with a sign-in naming no account, and once that
+            account is deleted.
+        request_id: The id of the request, as the server logs carry it.
+            Null when no request was being served.
+        created_at: When.
+    """
+
+    __tablename__ = "security_event"
+    __table_args__ = (
+        CheckConstraint(
+            "outcome IN ("
+            + ", ".join(f"'{o}'" for o in SECURITY_OUTCOMES)
+            + ")",
+            name="ck_security_event_outcome",
+        ),
+        # A refusal says why, and nothing else gives a reason.
+        CheckConstraint(
+            "(outcome = 'refused') = (reason IS NOT NULL)",
+            name="ck_security_event_refusal_has_a_reason",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    action: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    outcome: Mapped[str] = mapped_column(String(10), nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    actor_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    subject_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    request_id: Mapped[str | None] = mapped_column(
+        String(MAX_SECURITY_EVENT_REQUEST_ID), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
+        index=True,
+    )
+
+    @validates("action")
+    def _action_is_known(self, _key: str, value: str) -> str:
+        """Reject an action that is not in ``SECURITY_ACTIONS``."""
+        if value not in SECURITY_ACTIONS:
+            raise ValueError(
+                f"Unknown security action: {value}. Known actions are "
+                + ", ".join(SECURITY_ACTIONS)
+                + "."
+            )
+
+        return value
+
+    @validates("reason")
+    def _reason_is_known(self, _key: str, value: str | None) -> str | None:
+        """Reject a reason that is not in ``SECURITY_REASONS``."""
+        if value is not None and value not in SECURITY_REASONS:
+            raise ValueError(
+                f"Unknown security reason: {value}. Known reasons are "
+                + ", ".join(SECURITY_REASONS)
+                + "."
+            )
+
+        return value
+
+
+@event.listens_for(SecurityEvent, "before_update")
+def _a_security_event_is_never_changed(
+    _mapper: Mapper[SecurityEvent],
+    _connection: Connection,
+    _target: SecurityEvent,
+) -> None:
+    """Refuse a change to a row of the audit record."""
+    raise AppendOnlyError("A security event is never changed.")
+
+
+@event.listens_for(SecurityEvent, "before_delete")
+def _a_security_event_is_never_removed(
+    _mapper: Mapper[SecurityEvent],
+    _connection: Connection,
+    _target: SecurityEvent,
+) -> None:
+    """Refuse the removal of a row of the audit record."""
+    raise AppendOnlyError(
+        "A security event is removed only by the retention run."
+    )

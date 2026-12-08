@@ -251,6 +251,9 @@ def _delete_what_they_held(db: Session, user: User) -> None:
         .where(Feedback.user_id == user.id)
         .values(user_id=None)
     )
+    # The audit record of security events is kept for its own two years
+    # and left as it is. It names the account by id alone, and the row
+    # that id finds is wiped below.
     db.flush()
 
 

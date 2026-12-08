@@ -748,6 +748,25 @@ describe("SideNavContent Component", () => {
     });
   });
 
+  describe("Security events", () => {
+    it("offers Security events to somebody who operates Quill", async () => {
+      renderWithAuth(<SideNavContent />, "superadmin");
+
+      await waitFor(() => {
+        expect(screen.getByText("Security events")).toBeInTheDocument();
+      });
+    });
+
+    it("hides Security events from an administrator who does not operate Quill", async () => {
+      renderWithAuth(<SideNavContent />, "admin");
+
+      await waitFor(() => {
+        expect(screen.getByText("Organisations")).toBeInTheDocument();
+      });
+      expect(screen.queryByText("Security events")).not.toBeInTheDocument();
+    });
+  });
+
   describe("Sites", () => {
     it("offers Sites to somebody who operates Quill", async () => {
       renderWithAuth(<SideNavContent />, "superadmin");
