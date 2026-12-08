@@ -24,6 +24,23 @@
   }
 }
 
+/*
+ * The logo has dark lettering on a see-through background, so it sits on
+ * a white panel to stay readable on the dark footer.
+ */
+.certification {
+  display: inline-block;
+  margin-top: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-xs);
+  background: var(--mantine-color-white);
+  border-radius: var(--mantine-radius-md);
+  line-height: 0;
+}
+
+.certificationImage {
+  height: 4.5rem;
+}
+
 .description {
   margin-top: var(--mantine-spacing-xs);
 
