@@ -60,6 +60,16 @@ createRoot(document.getElementById("root")!).render(
             <PublicBodyText justify="centre">
               Company number: 15604352
             </PublicBodyText>
+            {/* The certificate is renewed every year: update these
+                details then, or take them down if it lapses. */}
+            <PublicBodyText justify="centre">
+              Cyber Essentials certified on 7 December 2026, for the whole
+              organisation.
+              <br />
+              Certificate number: dcb5ce72-ce82-4d81-9b98-7a72eb71ea3e
+              <br />
+              Recertification due by 7 December 2027
+            </PublicBodyText>
           </Stack>
         </Container>
       </PublicDarkBackground>
