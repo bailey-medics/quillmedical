@@ -7,6 +7,10 @@
 #   CHECK_STATUS    exit status of the admin job's restore-check
 #   STICKY          when set, deleting an instance leaves it in place
 #   LEFT            what listing labelled instances prints
+#   CORRUPT         when set, a version copied back comes back changed
+#
+# For the file test, the stub keeps object versions as files in the test's
+# folder: gen-<n> holds each version, and `live` names the live one.
 
 bats_require_minimum_version 1.5.0
 
@@ -21,6 +25,7 @@ setup() {
     export CHECK_STATUS=0
     export STICKY=""
     export LEFT=""
+    export CORRUPT=""
     export STUB_DIR="${BATS_TEST_TMPDIR}"
 
     mkdir -p "${bin}"
@@ -48,6 +53,32 @@ case "$*" in
         ;;
     "sql instances list"*) echo "${LEFT}" ;;
     "run jobs execute"*) exit "${CHECK_STATUS}" ;;
+    "storage cp "*)
+        source="$3"
+        count="$(cat "${STUB_DIR}/gen-count" 2>/dev/null || echo 0)"
+        next=$((count + 1))
+        echo "${next}" > "${STUB_DIR}/gen-count"
+        if [[ "${source}" == *"#"* ]]; then
+            if [ -n "${CORRUPT}" ]; then
+                echo "changed" > "${STUB_DIR}/gen-${next}"
+            else
+                cp "${STUB_DIR}/gen-${source##*#}" "${STUB_DIR}/gen-${next}"
+            fi
+        else
+            cp "${source}" "${STUB_DIR}/gen-${next}"
+        fi
+        echo "${next}" > "${STUB_DIR}/live"
+        ;;
+    "storage objects describe"*) cat "${STUB_DIR}/live" ;;
+    "storage cat "*) cat "${STUB_DIR}/gen-$(cat "${STUB_DIR}/live")" ;;
+    "storage rm "*)
+        target="$3"
+        if [[ "${target}" == *"#"* ]]; then
+            rm -f "${STUB_DIR}/gen-${target##*#}"
+        else
+            rm -f "${STUB_DIR}/live"
+        fi
+        ;;
 esac
 EOF
     chmod +x "${bin}/gcloud"
@@ -59,6 +90,13 @@ EOF
 
     [ "$status" -eq 0 ]
     grep -q "sql backups create --instance=quill-core-app" "${calls}"
+}
+
+@test "probe records that the account was refused" {
+    run bash "${script}" probe "${state}"
+
+    [ "$status" -eq 0 ]
+    grep -qx "PROBE=refused" "${state}"
 }
 
 @test "probe fails when the account may act on the live instance" {
@@ -179,6 +217,91 @@ EOF
 
 @test "an unknown step is refused" {
     run bash "${script}" rollback "${state}"
+
+    [ "$status" -eq 2 ]
+}
+
+@test "files brings a deleted, overwritten canary back and removes it" {
+    run bash "${script}" files "${state}" 4242
+
+    [ "$status" -eq 0 ]
+    grep -qx "FILES=passed" "${state}"
+    grep -q "storage cp [^ ]*#1 gs://quill-passports-app/restore-test/canary-4242" "${calls}"
+    run ! compgen -G "${BATS_TEST_TMPDIR}/gen-[0-9]*"
+}
+
+@test "files touches nothing outside the restore-test folder" {
+    run bash "${script}" files "${state}" 4242
+
+    [ "$status" -eq 0 ]
+    run ! grep -E "gs://" <(grep -o "gs://[^ ]*" "${calls}" | grep -v "^gs://quill-passports-app/restore-test/canary-4242")
+}
+
+@test "files fails when the canary comes back changed, and still cleans up" {
+    export CORRUPT=1
+
+    run bash "${script}" files "${state}" 4242
+
+    [ "$status" -eq 1 ]
+    grep -qx "FILES=failed" "${state}"
+    run ! compgen -G "${BATS_TEST_TMPDIR}/gen-[0-9]*"
+}
+
+@test "files needs a run id" {
+    run bash "${script}" files "${state}"
+
+    [ "$status" -eq 2 ]
+}
+
+@test "the record gives every field after a good run" {
+    local summary="${BATS_TEST_TMPDIR}/summary.md"
+    bash "${script}" probe "${state}"
+    bash "${script}" restore "${state}" 4242
+    bash "${script}" files "${state}" 4242
+    bash "${script}" teardown "${state}"
+
+    run bash "${script}" record "${state}" "${summary}" "https://example.test/runs/4242"
+
+    [ "$status" -eq 0 ]
+    grep -q "^# Backup restore test, " "${summary}"
+    grep -q "Run\*\* - https://example.test/runs/4242" "${summary}"
+    grep -q "Backup used\*\* - 1767225600000, taken 2027-05-10T03:00:00.000Z" "${summary}"
+    grep -q "Restore time\*\* - [0-9]* minutes" "${summary}"
+    grep -q "Recovery time, to the check passing\*\* - [0-9]* minutes" "${summary}"
+    grep -q "Within the one week target\*\* - yes" "${summary}"
+    grep -q "refused on the live database\*\* - yes" "${summary}"
+    grep -q "passed every check\*\* - yes" "${summary}"
+    grep -q "came back from its versions\*\* - yes" "${summary}"
+    grep -q "Copy deleted\*\* - quill-restore-test-" "${summary}"
+    grep -q "No restore test instance left\*\* - yes" "${summary}"
+}
+
+@test "the record says no, and not reached, after a run that stopped early" {
+    local summary="${BATS_TEST_TMPDIR}/summary.md"
+    export PROBE_STATUS=0
+    bash "${script}" probe "${state}" || true
+
+    run bash "${script}" record "${state}" "${summary}" "https://example.test/runs/1"
+
+    [ "$status" -eq 0 ]
+    grep -q "Restore time\*\* - not reached" "${summary}"
+    grep -q "Within the one week target\*\* - no" "${summary}"
+    grep -q "refused on the live database\*\* - no" "${summary}"
+    grep -q "passed every check\*\* - no" "${summary}"
+}
+
+@test "the record holds nothing that looks like an email address" {
+    local summary="${BATS_TEST_TMPDIR}/summary.md"
+    bash "${script}" restore "${state}" 4242
+
+    run bash "${script}" record "${state}" "${summary}" "https://example.test/runs/4242"
+
+    [ "$status" -eq 0 ]
+    run ! grep -q "@" "${summary}"
+}
+
+@test "record needs a summary file and a run link" {
+    run bash "${script}" record "${state}" "${BATS_TEST_TMPDIR}/summary.md"
 
     [ "$status" -eq 2 ]
 }

@@ -57,6 +57,17 @@ this page says where.
   feedback email addresses, the feedback Slack webhook and the video
   signing key.
 
+## The yearly restore test
+
+The `Restore test` workflow, `.github/workflows/restore-test.yml`, tests
+the backups once a year, on 1 May, and can be run by hand at any time.
+Every run waits for approval in the `restore-test` environment. It
+restores the newest database backup into a throwaway instance, checks it
+with `restore-check`, brings back a deleted canary file in the passports
+bucket, deletes the copy and proves it is gone. Each run writes a short
+record to its job summary, which is kept in Quill Medical's private
+company records as evidence.
+
 ## The order of recovery
 
 After losing the project, or most of it, bring things back in this order.

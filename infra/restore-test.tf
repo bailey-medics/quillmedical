@@ -92,3 +92,19 @@ resource "google_cloud_run_v2_job_iam_member" "restore_test_reads_admin_job" {
   role     = "roles/run.viewer"
   member   = "serviceAccount:${google_service_account.restore_test.email}"
 }
+
+# The file restore test writes a canary under restore-test/ in the
+# passports bucket, overwrites it, deletes it and brings it back from its
+# versions. The condition keeps every real passport out of reach: only
+# objects under that folder.
+resource "google_storage_bucket_iam_member" "restore_test_canary_in_passports" {
+  bucket = module.passport_storage.bucket_name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.restore_test.email}"
+
+  condition {
+    title       = "restore-test-folder-only"
+    description = "Only objects under restore-test/"
+    expression  = "resource.name.startsWith(\"projects/_/buckets/${module.passport_storage.bucket_name}/objects/restore-test/\")"
+  }
+}
