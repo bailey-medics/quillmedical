@@ -1,0 +1,80 @@
+# The yearly backup restore test.
+#
+# Restores the newest backup of App production's core database into a
+# throwaway Cloud SQL instance, checks it with the admin job's
+# restore-check action, times it, and deletes it with proof. The NHS Data
+# Security and Protection Toolkit asks for backups to be tested at least
+# once a year; this is that test, built to repeat.
+#
+# The copy holds real people's data, so:
+#   - it is in London, on the private network, with no public address;
+#   - only the restore-test account (infra/restore-test.tf) and the admin
+#     job reach it, and it is gone by the end of the run;
+#   - the check prints yes or no only, never a count, because this
+#     repository's logs are public.
+#
+# Every run waits for Mark's approval in the `restore-test` environment.
+# See docs/docs/plans/2026-12-03-yearly-backup-restore-test-plan.md.
+name: Restore test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-test
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    name: Restore, check and tear down
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    environment:
+      name: restore-test
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Authenticate to GCP
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: restore-test@quill-medical-app.iam.gserviceaccount.com
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      # Before anything is restored: this account must be refused admin
+      # rights on the live instance. If it is not, the run stops here.
+      - name: Check the account cannot touch the live database
+        run: bash .github/scripts/restore-test/restore-test.sh probe "${RUNNER_TEMP}/restore-state"
+
+      - name: Restore the newest backup and check it
+        run: bash .github/scripts/restore-test/restore-test.sh restore "${RUNNER_TEMP}/restore-state" "${GITHUB_RUN_ID}"
+
+      # Runs whatever happened above, so a failed run never leaves a copy
+      # of real data in a spare instance.
+      - name: Delete the copy, and prove it is gone
+        if: always()
+        run: bash .github/scripts/restore-test/restore-test.sh teardown "${RUNNER_TEMP}/restore-state"
+
+  notify-failure:
+    name: Notify failure (restore test)
+    needs: restore
+    if: ${{ failure() }}
+    uses: ./.github/workflows/slack-notify.yml
+    with:
+      channel: app
+      text: |
+        *❌ The yearly backup restore test failed*
+
+        Check that no `quill-restore-test-` instance is left running.
+        *Action:* <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
