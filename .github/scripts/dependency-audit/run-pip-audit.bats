@@ -231,3 +231,15 @@ STUB
     [ -n "$reason" ]
   done <<<"$entries"
 }
+
+@test "the real ignore file excuses Pillow's ImageMath advisory" {
+  # The audit names it as both ids. Take this test out with the line in
+  # the ignore file, once a Pillow release fixes it.
+  real="${BATS_TEST_DIRNAME}/../../../backend/.pip-audit-ignore"
+  pillow='{"name": "pillow", "version": "13.0.0", "vulns": [{"id": "CVE-2026-137940", "aliases": ["GHSA-rr9w-vmjp-9cg9"], "fix_versions": []}]}'
+
+  run check_report "$real" 50 <<<"$(report 90 "$pillow")"
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Excused: pillow 13.0.0"* ]]
+}

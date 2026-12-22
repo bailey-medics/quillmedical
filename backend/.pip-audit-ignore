@@ -5,3 +5,5 @@
 # reads this, refuses a line with no reason, and fails on a line that no
 # installed package matches any more, so nothing stays here after its
 # advisory is fixed.
+
+GHSA-rr9w-vmjp-9cg9 Pillow's ImageMath divide and modulo crash on INT32_MIN / -1, and the backend never calls ImageMath, which backend/tests/pillow_imagemath_unused_test.py holds to. No Pillow release fixes it yet.
