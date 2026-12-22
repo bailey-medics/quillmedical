@@ -10,6 +10,13 @@ resource "google_storage_bucket" "bucket" {
 
   uniform_bucket_level_access = true
 
+  # Soft delete: a deleted object can be brought back for 7 days. Set here
+  # rather than left to Google's default, so the recovery page in
+  # docs/docs/infrastructure/backup-and-restore.md can state it.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
+
   versioning {
     enabled = true
   }

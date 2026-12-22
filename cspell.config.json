@@ -197,6 +197,7 @@
     "contextmanager",
     "controllerchange",
     "conv",
+    "convalidated",
     "convs",
     "cooldown",
     "costophrenic",

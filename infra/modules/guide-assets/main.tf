@@ -29,6 +29,13 @@ resource "google_storage_bucket" "guide_assets" {
 
   uniform_bucket_level_access = true
   force_destroy               = true
+
+  # Soft delete: a deleted object can be brought back for 7 days. Set here
+  # rather than left to Google's default, so the recovery page in
+  # docs/docs/infrastructure/backup-and-restore.md can state it.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
 }
 
 # Public, unlike the teaching video beside it, which is private and signed.
@@ -63,6 +70,13 @@ resource "google_storage_bucket" "guide_assets_private" {
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
   force_destroy               = true
+
+  # Soft delete: a deleted object can be brought back for 7 days. Set here
+  # rather than left to Google's default, so the recovery page in
+  # docs/docs/infrastructure/backup-and-restore.md can state it.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
 }
 
 resource "google_storage_bucket_iam_member" "ci_writer_private" {

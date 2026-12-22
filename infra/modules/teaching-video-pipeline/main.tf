@@ -21,6 +21,12 @@ resource "google_storage_bucket" "source" {
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
 
+  # Soft delete off. Expiring is this bucket's job, so an expired object
+  # should be gone, not held for a week more.
+  soft_delete_policy {
+    retention_duration_seconds = 0
+  }
+
   # No versioning: a raw upload that is replaced is simply a new upload.
   lifecycle_rule {
     condition {
@@ -71,6 +77,13 @@ resource "google_storage_bucket" "processed" {
 
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+
+  # Soft delete: a deleted object can be brought back for 7 days. Set here
+  # rather than left to Google's default, so the recovery page in
+  # docs/docs/infrastructure/backup-and-restore.md can state it.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
 
   versioning {
     enabled = true

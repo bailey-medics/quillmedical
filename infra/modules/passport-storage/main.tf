@@ -31,6 +31,13 @@ resource "google_storage_bucket" "passports" {
 
   uniform_bucket_level_access = true
 
+  # Soft delete: a deleted object can be brought back for 7 days. Set here
+  # rather than left to Google's default, so the recovery page in
+  # docs/docs/infrastructure/backup-and-restore.md can state it.
+  soft_delete_policy {
+    retention_duration_seconds = 604800
+  }
+
   # No passport is ever public. Enforced rather than merely unset, so an
   # `allUsers` binding cannot be added later by hand or by accident.
   public_access_prevention = "enforced"
@@ -72,6 +79,12 @@ resource "google_storage_bucket" "archive" {
 
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+
+  # Soft delete off. Expiring is this bucket's job, so an expired object
+  # should be gone, not held for a week more.
+  soft_delete_policy {
+    retention_duration_seconds = 0
+  }
 
   # Off, so an expired object is gone rather than kept as a noncurrent
   # version nothing would ever remove.
