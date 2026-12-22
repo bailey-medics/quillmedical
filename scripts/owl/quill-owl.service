@@ -26,10 +26,18 @@ ConditionPathExists=%h/.config/quill-owl/env
 Type=simple
 EnvironmentFile=%h/.config/quill-owl/env
 WorkingDirectory=%h/github/quillmedical-owl/scripts/owl
+# Wait for a real HTTPS answer from Anthropic first, for up to thirty
+# minutes: Remote Control connects once, when Claude starts, and never
+# again, and network-online.target can be reached before the router's
+# own internet is up. The `-` starts Owl anyway after the wait, or on a
+# box without mark-house-style, late rather than never.
+ExecStartPre=-%h/github/mark-house-style/scripts/wait-for-internet.sh
 ExecStartPre=%h/github/quillmedical-owl/scripts/owl/start-session.sh
 ExecStart=/usr/bin/env node src/main.ts
 Restart=always
 RestartSec=30
+# Longer than the wait, so the wait never times the start out.
+TimeoutStartSec=2100
 NoNewPrivileges=true
 
 [Install]
