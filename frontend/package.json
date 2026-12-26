@@ -36,7 +36,7 @@
     "@tabler/icons-react": "^3.49.0",
     "@videojs/react": "10.4.0",
     "@videojs/youtube-video": "10.4.0",
-    "axios": "^1.12.2",
+    "axios": "^1.23.0",
     "dayjs": "^1.11.23",
     "dompurify": "^3.5.1",
     "js-cookie": "^3.0.5",
