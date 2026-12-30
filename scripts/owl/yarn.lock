@@ -14,40 +14,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@slack/socket-mode@npm:3.2.0":
-  version: 3.2.0
-  resolution: "@slack/socket-mode@npm:3.2.0"
+"@slack/socket-mode@npm:3.2.1":
+  version: 3.2.1
+  resolution: "@slack/socket-mode@npm:3.2.1"
   dependencies:
     "@slack/logger": "npm:^5.0.0"
-    "@slack/web-api": "npm:^8.3.0"
+    "@slack/web-api": "npm:^8.10.0"
     "@types/node": "npm:>=20"
     eventemitter3: "npm:^5"
   peerDependencies:
     undici: ^7.0.0 || ^8.0.0
-  checksum: 10c0/db099ecae87381a46ade7acdb9d512369302e0ccf58f30eabcd1cac0066c54a6ab997f80f00c795bf4ba4e71f97c91d7524e2422d436b8c71c196304ddff93f2
+  checksum: 10c0/646884190d0a3d0b164fb2a526a9bed01a0a37508388e97213adcd870ff537b31db7acd773928f7dde86ecef3f0631fbfbf02cbf64406ba8768a458e2f122406
   languageName: node
   linkType: hard
 
-"@slack/types@npm:^3.3.0":
-  version: 3.3.0
-  resolution: "@slack/types@npm:3.3.0"
-  checksum: 10c0/26b84d1c9d6f68e70a4bd137d7770f271b3954f90cc39d09bec8fa02aba120d954ddf41c19c848b78fafe1735f7c83fda3dad6ec0ac3469d803b0239895602ad
+"@slack/types@npm:^3.6.0":
+  version: 3.6.0
+  resolution: "@slack/types@npm:3.6.0"
+  checksum: 10c0/214472b384d405696371e9f6d35c66e5d561b5ebee2303d2c270b63cf359abadb1fb508dba93c9477d21c34414c59a42438cdcc18a83520ecdd2f49c85772e18
   languageName: node
   linkType: hard
 
-"@slack/web-api@npm:8.4.0, @slack/web-api@npm:^8.3.0":
-  version: 8.4.0
-  resolution: "@slack/web-api@npm:8.4.0"
+"@slack/web-api@npm:8.10.0, @slack/web-api@npm:^8.10.0":
+  version: 8.10.0
+  resolution: "@slack/web-api@npm:8.10.0"
   dependencies:
     "@slack/logger": "npm:^5.0.0"
-    "@slack/types": "npm:^3.3.0"
+    "@slack/types": "npm:^3.6.0"
     "@types/node": "npm:>=20"
     "@types/retry": "npm:0.12.5"
     eventemitter3: "npm:^5.0.1"
     p-queue: "npm:^6.6.2"
     p-retry: "npm:^4.6.2"
     retry: "npm:^0.13.1"
-  checksum: 10c0/c35b63b8ba9eb3378f155219ca4459c19470c0261099baf56f190b5de033529840a1073e810c95ff3af385f6deef8083345fc098fba7f514881179c4e9bd3df0
+  checksum: 10c0/aa8ab58b8ea1fbd60ff3069b8923a192302c9328b57c0d332c015a617465f989a8b0ce6642f7558110b5cb21dedc897934caee6d60d00d26efc4a4f62fb9569d
   languageName: node
   linkType: hard
 
@@ -137,11 +137,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "quill-owl@workspace:."
   dependencies:
-    "@slack/socket-mode": "npm:3.2.0"
-    "@slack/web-api": "npm:8.4.0"
+    "@slack/socket-mode": "npm:3.2.1"
+    "@slack/web-api": "npm:8.10.0"
     "@types/node": "npm:26.6.5"
     typescript: "npm:6.0.3"
-    undici: "npm:8.12.4"
+    undici: "npm:8.14.1"
   languageName: unknown
   linkType: soft
 
@@ -179,9 +179,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:8.12.4":
-  version: 8.12.4
-  resolution: "undici@npm:8.12.4"
-  checksum: 10c0/2a83590ce3347ca4e8fb83917bd7ad1d0bcb72ecb6d1a5066f01a89b4941becac569412aa27d7318119ea1a20d217018cce535f8eeed3c1b307d87426f96cfe3
+"undici@npm:8.14.1":
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76
   languageName: node
   linkType: hard
