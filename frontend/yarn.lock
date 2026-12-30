@@ -2491,16 +2491,16 @@ __metadata:
   linkType: hard
 
 "@fontsource-variable/atkinson-hyperlegible-next@npm:^5.2.6":
-  version: 5.3.0
-  resolution: "@fontsource-variable/atkinson-hyperlegible-next@npm:5.3.0"
-  checksum: 10c0/616fb9a9fc0c32a85aae59d4adb83170e27d4621207c33bfdfd7e23ac4c2411ff9a9cef362f557ff302f1c477551caa916be9b9a79bf7813ec3738af54c2ccff
+  version: 5.3.1
+  resolution: "@fontsource-variable/atkinson-hyperlegible-next@npm:5.3.1"
+  checksum: 10c0/a58736df0c73e08fde6fc2f251571a0af0fd8ae9ca1c2e4b5f299a499898a0b943c291923a0d4c0b1c5633ee5e79f4c6072139a1c6ea6727e6e7c154e162dd27
   languageName: node
   linkType: hard
 
 "@fontsource-variable/cormorant-garamond@npm:^5.3.0":
-  version: 5.3.0
-  resolution: "@fontsource-variable/cormorant-garamond@npm:5.3.0"
-  checksum: 10c0/75569c61e067777a6a8fbb557cfd5dd1d7c1719b2a9be3ddeb4c19b3df4811137423e37431cce9506dead35caf0d00a51a47f7a8e46b7178f206212c9d327af3
+  version: 5.3.1
+  resolution: "@fontsource-variable/cormorant-garamond@npm:5.3.1"
+  checksum: 10c0/f72af9656dc07950b9cd4d2842c92a21a8a73601f33a79cda4f1d3b1ffa5aa1692d7f0a46afe03c30e894a910992b54006dc32fc10e17892af914f1618d9e1cd
   languageName: node
   linkType: hard
 
@@ -3056,8 +3056,8 @@ __metadata:
   linkType: hard
 
 "@mantine/core@npm:^9.7.2":
-  version: 9.8.1
-  resolution: "@mantine/core@npm:9.8.1"
+  version: 9.9.2
+  resolution: "@mantine/core@npm:9.9.2"
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
     clsx: "npm:^2.1.1"
@@ -3065,72 +3065,73 @@ __metadata:
     react-remove-scroll: "npm:^2.7.2"
     type-fest: "npm:^5.10.0"
   peerDependencies:
-    "@mantine/hooks": 9.8.1
+    "@mantine/hooks": 9.9.2
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/5e3a51841d7c1adad7f6e63897e4541d141a7bb794a0b5b8c7b74479b175a814d25ddc5371e43934684635469764fcf4a63a6e3f959ebf8ef5d26bbc3eea880e
+  checksum: 10c0/3d62461625ff7665b94f001d3608ffdae1ff2c71903dc2bdf5b50de0e57b98890857a82c5d496c63a01a6146381bce18f9d0dd29f40dcd7cdacda34b53cff1b9
   languageName: node
   linkType: hard
 
 "@mantine/dates@npm:^9.7.2":
-  version: 9.8.1
-  resolution: "@mantine/dates@npm:9.8.1"
+  version: 9.9.2
+  resolution: "@mantine/dates@npm:9.9.2"
   dependencies:
     clsx: "npm:^2.1.1"
   peerDependencies:
-    "@mantine/core": 9.8.1
-    "@mantine/hooks": 9.8.1
+    "@mantine/core": 9.9.2
+    "@mantine/hooks": 9.9.2
     dayjs: ">=1.0.0"
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/87da47fa005653151e96ae2510eb8e822af4caf88c419ea2cc668b0188bbffb9dbbdee91ba45469c9d91f136d532a7ad34dd98dd0eeed267b1fb5e3d559cc67e
+  checksum: 10c0/2846b8bbda4b2b78723e4f43f526bd38b649b73b6da8267aedee325388f0685ca86983ef1695f3727c8b0b9a49ee6b8428d942075be9b9bca1e4d343d3eac2da
   languageName: node
   linkType: hard
 
-"@mantine/dropzone@npm:9.8.0":
-  version: 9.8.0
-  resolution: "@mantine/dropzone@npm:9.8.0"
+"@mantine/dropzone@npm:9.9.2":
+  version: 9.9.2
+  resolution: "@mantine/dropzone@npm:9.9.2"
   dependencies:
-    react-dropzone: "npm:20.1.4"
+    react-dropzone: "npm:20.2.1"
   peerDependencies:
-    "@mantine/core": 9.8.0
-    "@mantine/hooks": 9.8.0
+    "@mantine/core": 9.9.2
+    "@mantine/hooks": 9.9.2
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/dd3226e78ad9de78384e1718ae06b53498c66a214afc0d1c635b319203fbbd3d7947c2bd108fc7ae52d25511b5de66d5b92e07d2d0d774969dfc38fbec29a615
+  checksum: 10c0/b0c2a196d0c71497ab2e11d0c4726c2cd6daa2731d31f43c4e93325ffd6e02cea255752b03a1dfe5873a9650796ff25375a069f6211af2bdb174b97576ebb12d
   languageName: node
   linkType: hard
 
 "@mantine/hooks@npm:^9.7.2":
-  version: 9.8.1
-  resolution: "@mantine/hooks@npm:9.8.1"
+  version: 9.9.2
+  resolution: "@mantine/hooks@npm:9.9.2"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/233bb8856c25617f880d1eb1754105accb8377d2bc31cdb1bc9b181c5ce5c7c9c815630e9e8ec082697c6d2444ebb6c022ea1a0cce1fc97fbf674e535bba4e8c
+    react-dom: ^19.2.0
+  checksum: 10c0/c366078165008c6ac1d7cc97df5114cb76e1ab143c5cdbfb196c8f7f2eeab7fc7005602b689c650e0c176a18efd54ba6c753e7f6b36c78b3660afcaae8be8128
   languageName: node
   linkType: hard
 
 "@mantine/notifications@npm:^9.7.2":
-  version: 9.8.1
-  resolution: "@mantine/notifications@npm:9.8.1"
+  version: 9.9.2
+  resolution: "@mantine/notifications@npm:9.9.2"
   dependencies:
-    "@mantine/store": "npm:9.8.1"
+    "@mantine/store": "npm:9.9.2"
     react-transition-group: "npm:4.4.5"
   peerDependencies:
-    "@mantine/core": 9.8.1
-    "@mantine/hooks": 9.8.1
+    "@mantine/core": 9.9.2
+    "@mantine/hooks": 9.9.2
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/343d4e0d1e20719f8f8029054b535c800261a56058934844391d95e27c40d6ef6a694a79d7088e11217eaf9d3d347a0f4415a1bcf16eaf0d6812a61edaad12de
+  checksum: 10c0/66b860031ba74488dd214052c2f40cac018a6f87244d85850a49345a56fa63dff8047cf60c01a877e6c476cbfda9dadb555c963db182a1b005d7561b1a80cfde
   languageName: node
   linkType: hard
 
-"@mantine/store@npm:9.8.1":
-  version: 9.8.1
-  resolution: "@mantine/store@npm:9.8.1"
+"@mantine/store@npm:9.9.2":
+  version: 9.9.2
+  resolution: "@mantine/store@npm:9.9.2"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/0cf997cc773616251b641232c839f9bea36ed8c4a3d3d427089abb99703d68f8ea92d9f8366fb763cccdc7c55a00431bad6519a95e67024902c4f53d0dd3dff8
+  checksum: 10c0/6b63499a322cdaf2fc9ddadd329f666396ec3791d5ba5fbc473f7eb3c858434d00269f0e390152a021ead4b2c5e5ff75bbeaffcc38269ef3378e755646994641
   languageName: node
   linkType: hard
 
@@ -4770,20 +4771,20 @@ __metadata:
   linkType: hard
 
 "@tabler/icons-react@npm:^3.49.0":
-  version: 3.52.0
-  resolution: "@tabler/icons-react@npm:3.52.0"
+  version: 3.63.0
+  resolution: "@tabler/icons-react@npm:3.63.0"
   dependencies:
-    "@tabler/icons": "npm:3.52.0"
+    "@tabler/icons": "npm:3.63.0"
   peerDependencies:
     react: ">= 16"
-  checksum: 10c0/356a04ea42cc4fdbe9d76d336b493e3d6d768445767cca13b5474997367de069ce4f77512c2b5dd857250b1e6f12d39b92fd47d5e27558b859581a3a4674f8e6
+  checksum: 10c0/29caa1f0cf79471432a80bab33aed86790d1695673f567d64c8b7822225ded1253764697453386a46bb95e2813456933e67bb2cac40e6d25d0d134dd2db7bfef
   languageName: node
   linkType: hard
 
-"@tabler/icons@npm:3.52.0":
-  version: 3.52.0
-  resolution: "@tabler/icons@npm:3.52.0"
-  checksum: 10c0/80cfbec0e159a7ec6786fd15903e75aa74c037cdcd011ec12ec497f21c85691e794b59175b283e0b667d5b223c09a71d013066b90cf06bb08e080522a47ea38f
+"@tabler/icons@npm:3.63.0":
+  version: 3.63.0
+  resolution: "@tabler/icons@npm:3.63.0"
+  checksum: 10c0/5a96749fed9fa65d22fc5867787380b8e6619bceaf151aefe543500f06d8e9d0d2e9b30a95cf3b88c55ca4e3fdb2ef6a0fa3775a7b9ae151c32d760b9e0b9a43
   languageName: node
   linkType: hard
 
@@ -5465,69 +5466,71 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@videojs/core@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/core@npm:10.4.0"
+"@videojs/core@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/core@npm:10.10.0"
   dependencies:
-    "@videojs/media": "npm:10.4.0"
-    "@videojs/store": "npm:10.4.0"
-    "@videojs/utils": "npm:10.4.0"
-    video.js: "npm:10.4.0"
-  checksum: 10c0/833f9b048b70b476f3e234b1870b2e5a0f828adf90d85046875ff71bb11e5ad654d4b2ac4441d84a089bf75079f34cf933fc309fb105caaf0e2ccc15f1dc03b9
+    "@videojs/media": "npm:10.10.0"
+    "@videojs/store": "npm:10.10.0"
+    "@videojs/utils": "npm:10.10.0"
+    video.js: "npm:10.10.0"
+  checksum: 10c0/c0e37cf99c01ecf42e90d32b95259f8d34270a4aa1850403b60dde06aac09f408fb3d74eb1174dafcff349591d133fb480b8fa7ffcfe66710ab6f8200f6daf02
   languageName: node
   linkType: hard
 
-"@videojs/media@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/media@npm:10.4.0"
+"@videojs/media@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/media@npm:10.10.0"
   dependencies:
-    "@videojs/utils": "npm:10.4.0"
-  checksum: 10c0/fefb77d1be352bd6bce656fb68fc6df1ca233390b03bff793ce8a96e676878051bbee6fdf777139472ca683e95335e8b17db778f48c442978998a8d03021a22a
+    "@videojs/utils": "npm:10.10.0"
+  checksum: 10c0/f30326b4cfcfc58368ecdc03ee9d07172054fe7a785639fb246307eb5924dab6e2e686f6b6454f844925c2f93d246649860ff74423e8cfd6f3e161aa41fb3a96
   languageName: node
   linkType: hard
 
-"@videojs/native-hls-video@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/native-hls-video@npm:10.4.0"
+"@videojs/native-hls-video@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/native-hls-video@npm:10.10.0"
   dependencies:
-    "@videojs/media": "npm:10.4.0"
-    "@videojs/spf": "npm:10.4.0"
-    "@videojs/utils": "npm:10.4.0"
-  checksum: 10c0/0e5d9538959c7d5424222dec772c6c58d232d7ca23c5dc6a3719285063cf6a6149af6c9c02716a67bd0d14b5537b07854017edad8e0f05a2e30822bb82551d40
+    "@videojs/media": "npm:10.10.0"
+    "@videojs/spf": "npm:10.10.0"
+    "@videojs/utils": "npm:10.10.0"
+  checksum: 10c0/d0a0aaf48e4881012547d846c2ad74929279eb80084f955393df831bc7beda0f9e4a7544f8b9e559f95319a7a3d44974ea1b5fafeb8f4599037b917fa7a41b98
   languageName: node
   linkType: hard
 
-"@videojs/react@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/react@npm:10.4.0"
+"@videojs/react@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/react@npm:10.10.0"
   dependencies:
-    "@videojs/core": "npm:10.4.0"
-    "@videojs/media": "npm:10.4.0"
-    "@videojs/native-hls-video": "npm:10.4.0"
-    "@videojs/spf": "npm:10.4.0"
-    "@videojs/store": "npm:10.4.0"
-    "@videojs/utils": "npm:10.4.0"
+    "@videojs/core": "npm:10.10.0"
+    "@videojs/media": "npm:10.10.0"
+    "@videojs/native-hls-video": "npm:10.10.0"
+    "@videojs/spf": "npm:10.10.0"
+    "@videojs/store": "npm:10.10.0"
+    "@videojs/utils": "npm:10.10.0"
     react-compiler-runtime: "npm:^1.0.0"
   peerDependencies:
-    "@videojs/cloudflare-video": 10.4.0
-    "@videojs/dailymotion-video": 10.4.0
-    "@videojs/dash-video": 10.4.0
-    "@videojs/google-analytics": 10.4.0
-    "@videojs/google-cast": 10.4.0
-    "@videojs/hlsjs-video": 10.4.0
-    "@videojs/mixcloud-audio": 10.4.0
-    "@videojs/mux-audio": 10.4.0
-    "@videojs/mux-data": 10.4.0
-    "@videojs/mux-video": 10.4.0
-    "@videojs/playerjs-video": 10.4.0
-    "@videojs/shaka-video": 10.4.0
-    "@videojs/soundcloud-audio": 10.4.0
-    "@videojs/spotify-audio": 10.4.0
-    "@videojs/tiktok-video": 10.4.0
-    "@videojs/twitch-video": 10.4.0
-    "@videojs/vimeo-video": 10.4.0
-    "@videojs/wistia-video": 10.4.0
-    "@videojs/youtube-video": 10.4.0
+    "@videojs/cloudflare-video": 10.10.0
+    "@videojs/dailymotion-video": 10.10.0
+    "@videojs/dash-video": 10.10.0
+    "@videojs/google-analytics": 10.10.0
+    "@videojs/google-cast": 10.10.0
+    "@videojs/hlsjs-video": 10.10.0
+    "@videojs/hyperframes-video": 10.10.0
+    "@videojs/mixcloud-audio": 10.10.0
+    "@videojs/mux-audio": 10.10.0
+    "@videojs/mux-data": 10.10.0
+    "@videojs/mux-video": 10.10.0
+    "@videojs/playerjs-video": 10.10.0
+    "@videojs/shaka-video": 10.10.0
+    "@videojs/soundcloud-audio": 10.10.0
+    "@videojs/spotify-audio": 10.10.0
+    "@videojs/tiktok-video": 10.10.0
+    "@videojs/twitch-video": 10.10.0
+    "@videojs/vidyard-video": 10.10.0
+    "@videojs/vimeo-video": 10.10.0
+    "@videojs/wistia-video": 10.10.0
+    "@videojs/youtube-video": 10.10.0
     react: ^18.0.0 || ^19.0.0
     react-dom: ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
@@ -5542,6 +5545,8 @@ __metadata:
     "@videojs/google-cast":
       optional: true
     "@videojs/hlsjs-video":
+      optional: true
+    "@videojs/hyperframes-video":
       optional: true
     "@videojs/mixcloud-audio":
       optional: true
@@ -5563,61 +5568,62 @@ __metadata:
       optional: true
     "@videojs/twitch-video":
       optional: true
+    "@videojs/vidyard-video":
+      optional: true
     "@videojs/vimeo-video":
       optional: true
     "@videojs/wistia-video":
       optional: true
     "@videojs/youtube-video":
       optional: true
-  checksum: 10c0/edebd9357b15ef8bc4278710f3831dbf0ddab7f2a2399f8e5c01dba7af53abf8b5f6505b8ac7ab7059393579aa3866e371a268f896d22ec2814f7ff1b2cc8261
+  checksum: 10c0/1c9153dc7d04c92cb5ccb16c1432d6ef41c0d20ce86cab4d9d08dbf5a56da04d48636bad06ff2a9f230f01c9a058438189e670ae10e5a4f9e26b78549eae836c
   languageName: node
   linkType: hard
 
-"@videojs/spf@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/spf@npm:10.4.0"
+"@videojs/spf@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/spf@npm:10.10.0"
   dependencies:
     "@svta/cml-error-codes": "npm:^0.1.1"
     "@svta/cml-utils": "npm:^1.6.1"
-    "@videojs/media": "npm:10.4.0"
-    "@videojs/utils": "npm:10.4.0"
+    "@videojs/media": "npm:10.10.0"
+    "@videojs/utils": "npm:10.10.0"
     signal-polyfill: "npm:^0.2.2"
-  checksum: 10c0/13a61081a6d49981848cb41cda3c6c870ac350469ce79fb1de2d9e94174e21a5525e8da0de1a0df8236715022c21416424179afe0777736599579152fcf4ec5d
+  checksum: 10c0/9db7cd49aef767b638eb0737d6af1c5ea59fb5b77af2bd0647f3a0a603f4b14cb5798fc65eae24bd3cd607b242814d13a0fb068017523da60a6b1ee2298992c0
   languageName: node
   linkType: hard
 
-"@videojs/store@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/store@npm:10.4.0"
+"@videojs/store@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/store@npm:10.10.0"
   dependencies:
-    "@videojs/utils": "npm:10.4.0"
-    react-compiler-runtime: "npm:^1.0.0"
+    "@videojs/utils": "npm:10.10.0"
   peerDependencies:
-    "@videojs/element": 10.4.0
+    "@videojs/element": 10.10.0
     react: ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@videojs/element":
       optional: true
     react:
       optional: true
-  checksum: 10c0/90e405ac1164d597e36b1cd1e72f36c7cff5c75f5a33004abf5e6d16b728ba28f57408f21093b027b14a24dac250fbc6063cbb3740acb243b365c4bb06f16fbd
+  checksum: 10c0/51367367c1f319873505f46d375dfd097655814b59c9743b9224aeb683fe19d16ba47cb339a783b66fe9f0fe9aa6d77a00d826d1d023675e7eddafdc88c6b2aa
   languageName: node
   linkType: hard
 
-"@videojs/utils@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/utils@npm:10.4.0"
-  checksum: 10c0/e0049e43145cc82d848cf3b07f30b9247121b1e5b793a1a47e140b9220338cbe67f286ad0264718f9cd961791c5fb7d6eb2bd074f15ff340023e425519e43135
+"@videojs/utils@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/utils@npm:10.10.0"
+  checksum: 10c0/1ace2a61d5ebb0776124cf952a42cb7f7eb394a6dc312f91568b1dfe0756cef462de2e98882a74635ed80f9cccaff5a9c37a0377fef48c8d8ed2109212aec114
   languageName: node
   linkType: hard
 
-"@videojs/youtube-video@npm:10.4.0":
-  version: 10.4.0
-  resolution: "@videojs/youtube-video@npm:10.4.0"
+"@videojs/youtube-video@npm:10.10.0":
+  version: 10.10.0
+  resolution: "@videojs/youtube-video@npm:10.10.0"
   dependencies:
-    "@videojs/media": "npm:10.4.0"
-    "@videojs/utils": "npm:10.4.0"
-  checksum: 10c0/014477ed220fe3c52ad96aec788f286378cd657095c2fc1b36030d2ddb44101dc95f9c7b61f46e2ec05e0362f4d1a8350f93cdbccd3c1495fc17430c7f2898cf
+    "@videojs/media": "npm:10.10.0"
+    "@videojs/utils": "npm:10.10.0"
+  checksum: 10c0/12869123ba791c62afa472387d96802260f65f347137a4a5c4c679296efc8505ccdca69eb876822549dfe3b3a217aa9fc67d1af858e4c3ad06a0eae78663b581
   languageName: node
   linkType: hard
 
@@ -6157,7 +6163,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"attr-accept@npm:^4.0.0":
+"attr-accept@npm:^4.0.1":
   version: 4.0.1
   resolution: "attr-accept@npm:4.0.1"
   checksum: 10c0/a97d7a188a461edaf4584322c33103d8cbdfde6b1465f92e0a7a93fe354fde9764e9e491720dbd4bacc0e7bcc6ec21c6b93eac5d7b9982fb57a922c15256e62a
@@ -7528,14 +7534,14 @@ __metadata:
   linkType: hard
 
 "dompurify@npm:^3.5.1":
-  version: 3.5.1
-  resolution: "dompurify@npm:3.5.1"
+  version: 3.5.2
+  resolution: "dompurify@npm:3.5.2"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10c0/5c61504ed2f7ecb45b5f095926dcc0df1fd1115874269707b7c1adf72a12d30a94b6a8a3d5696822b7e0aa8e85e1da1322b0d86d1f7f7050ad486403cd5a1d81
+  checksum: 10c0/58f591f15cda318f66917d35844ec119b99e00d03b0f3d1de28caf9f36baa36462fdc70199e1bdad321b7a6cce91db6197f7ea50d58292f9cf76de0ecc0c816c
   languageName: node
   linkType: hard
 
@@ -8516,7 +8522,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"file-selector@npm:^5.0.1":
+"file-selector@npm:^5.0.2":
   version: 5.0.3
   resolution: "file-selector@npm:5.0.3"
   checksum: 10c0/fd225c1038f56d25562fae203fe3262828ea72d7e81553a58f486d976c6f1a34bb8c74b8a89ea2c3a720cc25d9d2bcd77fd017a299ee6e1b3b3814c97ebe3704
@@ -8710,7 +8716,7 @@ __metadata:
     "@fontsource-variable/cormorant-garamond": "npm:^5.3.0"
     "@mantine/core": "npm:^9.7.2"
     "@mantine/dates": "npm:^9.7.2"
-    "@mantine/dropzone": "npm:9.8.0"
+    "@mantine/dropzone": "npm:9.9.2"
     "@mantine/hooks": "npm:^9.7.2"
     "@mantine/notifications": "npm:^9.7.2"
     "@playwright/test": "npm:^1.64.0"
@@ -8733,8 +8739,8 @@ __metadata:
     "@types/vscode": "npm:1.80.0"
     "@typescript-eslint/eslint-plugin": "npm:^8.71.1"
     "@typescript-eslint/parser": "npm:^8.71.1"
-    "@videojs/react": "npm:10.4.0"
-    "@videojs/youtube-video": "npm:10.4.0"
+    "@videojs/react": "npm:10.10.0"
+    "@videojs/youtube-video": "npm:10.10.0"
     "@vitejs/plugin-react": "npm:^6.1.2"
     "@vitejs/plugin-react-swc": "npm:^4.0.0"
     "@vitest/coverage-v8": "npm:^5.0.4"
@@ -11242,11 +11248,11 @@ __metadata:
   linkType: hard
 
 "marked@npm:^18.1.3":
-  version: 18.2.1
-  resolution: "marked@npm:18.2.1"
+  version: 18.4.5
+  resolution: "marked@npm:18.4.5"
   bin:
     marked: bin/marked.js
-  checksum: 10c0/6b266b2b20b2cc7e4275087f6c32f8a1b7f9ce5e73e233a4f46614a59617b7afc8d613bbcb57bacaea5da8f6ad5a830fe10384564106d2d1afb354ba1b0bb9e0
+  checksum: 10c0/72147b4dd35c41fcabe00f5254cfe374baafec26a007e87a5c20ead14e151e53b0f8e76ae56d5bf073ce2272e7679b594b568f865e5d7f663e7a3237139166fc
   languageName: node
   linkType: hard
 
@@ -12992,32 +12998,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-dropzone@npm:20.1.4":
-  version: 20.1.4
-  resolution: "react-dropzone@npm:20.1.4"
+"react-dropzone@npm:20.2.1":
+  version: 20.2.1
+  resolution: "react-dropzone@npm:20.2.1"
   dependencies:
-    attr-accept: "npm:^4.0.0"
-    file-selector: "npm:^5.0.1"
+    attr-accept: "npm:^4.0.1"
+    file-selector: "npm:^5.0.2"
   peerDependencies:
     "@types/react": "*"
     react: ">= 18"
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/7a7db2101054d3f2aec404f28fc97a57b236691c97b02096cf2c5849c258b642c776674e8ebcf302ecfb7638ef7be6f602d9abde963e65fd7037ac78d85c90fe
+  checksum: 10c0/698bc4711c205c60693597d63176bbff0a7621361855e6f15c96a56e8aedfb0b8276fe18e4ae949d2e58b4a8fd69bb8e88e97bb857b2307a60380368ebbd9a02
   languageName: node
   linkType: hard
 
 "react-hook-form@npm:^7.90.0":
-  version: 7.92.0
-  resolution: "react-hook-form@npm:7.92.0"
+  version: 7.94.0
+  resolution: "react-hook-form@npm:7.94.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.8.0 || ^17 || ^18 || ^19
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/afed3d373c8f61bf019d82e92ff13dd41d39027b5c70332268f79a8bdcbea476798ffa9b4081df832dd6993e995092b2bc0788d24e51df173720ec57478a1631
+  checksum: 10c0/766c6901b8fcacd2ef59c8756bc453ebbfb6d6e5db01bb3189a851d92c7873bb7c762e01501fd08a711e31eff834c6a3e0252740f325a37b336af0d57ed58cd5
   languageName: node
   linkType: hard
 
@@ -13103,30 +13109,33 @@ __metadata:
   linkType: hard
 
 "react-router-dom@npm:^7.9.1":
-  version: 7.18.5
-  resolution: "react-router-dom@npm:7.18.5"
+  version: 7.18.8
+  resolution: "react-router-dom@npm:7.18.8"
   dependencies:
-    react-router: "npm:7.18.5"
+    react-router: "npm:7.18.8"
   peerDependencies:
     react: ">=18"
     react-dom: ">=18"
-  checksum: 10c0/9e19ccb3fa061d86ad90eb906657cab6b2e4313b4eb02882f7515493c3d61c978a383ee0954854f2a9238ac013bdd03c526a5de14819c8ecaae62b5280774030
+  checksum: 10c0/60ddf02a12a481e7af21c3768e7ece39022b6077ef928741d2fc376a4e5ab4a4c1304d0933eb92c19738646715bc2a9def0476bf081a83802421e189c710a0a5
   languageName: node
   linkType: hard
 
-"react-router@npm:7.18.5":
-  version: 7.18.5
-  resolution: "react-router@npm:7.18.5"
+"react-router@npm:7.18.8":
+  version: 7.18.8
+  resolution: "react-router@npm:7.18.8"
   dependencies:
     cookie: "npm:^1.0.1"
     set-cookie-parser: "npm:^2.6.0"
   peerDependencies:
+    "@types/react": ">=18"
     react: ">=18"
     react-dom: ">=18"
   peerDependenciesMeta:
+    "@types/react":
+      optional: true
     react-dom:
       optional: true
-  checksum: 10c0/dbed9b4d0019873615028e2fe7bf7782ab4f41d9f287595b9a82f4a6d619dc5d3b88449fb3e717282f9f558312f29f88325372a7bb67355472703291607f9280
+  checksum: 10c0/1d376955beb462696f73caff9d248459b0176cbe9c8d47f391400d322450f2ef576885a7c289141294b38138430c23045d76ad193481641237101f688ee9da94
   languageName: node
   linkType: hard
 
@@ -15390,10 +15399,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"video.js@npm:10.4.0":
-  version: 10.4.0
-  resolution: "video.js@npm:10.4.0"
-  checksum: 10c0/63bfb2d7ee77bf84c017c76e44b731865d024104e813edf3ea423dd82d756fc0b27e15f62249f29b605689d6d11901481a9f2d97c13975e4f5a077692c8349e1
+"video.js@npm:10.10.0":
+  version: 10.10.0
+  resolution: "video.js@npm:10.10.0"
+  checksum: 10c0/95188f9ba8ff9a9aab10e38630fde3aa43aef9127d21865a2b27f5f7ccb255e5b9c0d6b9455d1ac0e6f080b7d83144d0aa091388a50601bd89e10e9976925c77
   languageName: node
   linkType: hard
 
